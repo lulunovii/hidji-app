@@ -1,12 +1,11 @@
 <?php
 
-// Siapkan direktori writable di /tmp untuk Vercel
 $dirs = [
-    '/tmp/storage/framework/views',
-    '/tmp/storage/framework/cache',
+    '/tmp/storage/app/public',
+    '/tmp/storage/framework/cache/data',
     '/tmp/storage/framework/sessions',
+    '/tmp/storage/framework/views',
     '/tmp/storage/logs',
-    '/tmp/bootstrap/cache',
 ];
 
 foreach ($dirs as $dir) {
@@ -15,7 +14,6 @@ foreach ($dirs as $dir) {
     }
 }
 
-// Salin database SQLite ke /tmp jika belum ada
 $sourceDb = __DIR__ . '/../database/database.sqlite';
 $tmpDb = '/tmp/database.sqlite';
 
