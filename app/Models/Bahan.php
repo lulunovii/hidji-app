@@ -21,23 +21,23 @@ class Bahan extends Model
     protected function casts(): array
     {
         return [
-            'stok_fisik' => 'integer',
-            'stok_ditahan' => 'integer',
-            'stok_minimum' => 'integer',
+            'stok_fisik' => 'float',
+            'stok_ditahan' => 'float',
+            'stok_minimum' => 'float',
             'harga_beli' => 'integer',
         ];
     }
 
-    public function getStokTersediaAttribute(): int
+    public function getStokTersediaAttribute(): float
     {
-        return max(0, $this->stok_fisik - $this->stok_ditahan);
+        return max(0.0, round((float) $this->stok_fisik - (float) $this->stok_ditahan, 2));
     }
 
     public function getStatusStokAttribute(): string
     {
         $tersedia = $this->stok_tersedia;
 
-        if ($tersedia === 0) {
+        if ($tersedia <= 0) {
             return 'habis';
         }
 

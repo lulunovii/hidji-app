@@ -30,7 +30,7 @@ class HidjiEndToEndTest extends TestCase
             ->assertSee('Pesan dulu, ambil tanpa antre.')
             ->assertSee('images/hidji-logo.jpeg')
             ->assertSee('images/hidji-product.png');
-        $this->get('/menu')->assertStatus(200)->assertSee('Kopi Susu Hidji')->assertSee('Matcha Latte');
+        $this->get('/menu')->assertStatus(200)->assertSee('Iced Hidji (Reguler)')->assertSee('Matcha Latte (Reguler)');
         $this->get('/login')->assertStatus(200)
             ->assertSee('aria-label="Kembali ke beranda"', false)
             ->assertSee('href="'.route('home').'"', false)
@@ -97,7 +97,7 @@ class HidjiEndToEndTest extends TestCase
 
     public function test_guest_cannot_add_to_cart_and_is_redirected_to_login(): void
     {
-        $kopiSusu = Menu::query()->where('nama', 'Kopi Susu Hidji')->firstOrFail();
+        $kopiSusu = Menu::query()->where('nama', 'Iced Hidji (Reguler)')->firstOrFail();
 
         $this->get('/')->assertDontSee(route('cart.add'));
         $this->get('/menu')->assertDontSee(route('cart.add'));
@@ -134,9 +134,9 @@ class HidjiEndToEndTest extends TestCase
     {
         $pelanggan = User::query()->where('email', 'rina@mail.com')->firstOrFail();
         $staf = User::query()->where('email', 'sari@hidji.id')->firstOrFail();
-        $kopiSusu = Menu::query()->where('nama', 'Kopi Susu Hidji')->firstOrFail();
+        $kopiSusu = Menu::query()->where('nama', 'Iced Hidji (Reguler)')->firstOrFail();
 
-        $arabikaBefore = Bahan::query()->where('nama', 'Biji kopi arabika')->firstOrFail();
+        $arabikaBefore = Bahan::query()->where('nama', 'Biji kopi')->firstOrFail();
         $initialFisik = $arabikaBefore->stok_fisik;
         $initialDitahan = $arabikaBefore->stok_ditahan;
 
@@ -161,7 +161,7 @@ class HidjiEndToEndTest extends TestCase
         $response->assertRedirect("/pembayaran/{$pesanan->kode_pesanan}");
         $this->assertEquals(Pesanan::STATUS_MENUNGGU_BAYAR, $pesanan->status);
 
-        $arabikaAfterHold = Bahan::query()->where('nama', 'Biji kopi arabika')->firstOrFail();
+        $arabikaAfterHold = Bahan::query()->where('nama', 'Biji kopi')->firstOrFail();
         $this->assertEquals($initialFisik, $arabikaAfterHold->stok_fisik);
         $this->assertEquals($initialDitahan + 36, $arabikaAfterHold->stok_ditahan);
 
@@ -180,7 +180,7 @@ class HidjiEndToEndTest extends TestCase
         $this->assertEquals(Pesanan::STATUS_DIBAYAR, $pesanan->status);
         $this->assertNotNull($pesanan->paid_at);
 
-        $arabikaAfterPay = Bahan::query()->where('nama', 'Biji kopi arabika')->firstOrFail();
+        $arabikaAfterPay = Bahan::query()->where('nama', 'Biji kopi')->firstOrFail();
         $this->assertEquals($initialFisik - 36, $arabikaAfterPay->stok_fisik);
         $this->assertEquals($initialDitahan, $arabikaAfterPay->stok_ditahan);
         $this->assertDatabaseHas('riwayat_stoks', [
@@ -216,7 +216,7 @@ class HidjiEndToEndTest extends TestCase
 
     public function test_expired_unpaid_order_auto_releases_held_stock(): void
     {
-        $arabika = Bahan::query()->where('nama', 'Biji kopi arabika')->firstOrFail();
+        $arabika = Bahan::query()->where('nama', 'Biji kopi')->firstOrFail();
         $unpaid = Pesanan::query()->where('status', Pesanan::STATUS_MENUNGGU_BAYAR)->firstOrFail();
         $unpaid->update(['expired_at' => now()->subMinute()]);
 
@@ -255,7 +255,7 @@ class HidjiEndToEndTest extends TestCase
     public function test_admin_menu_settings_and_report_exports_work(): void
     {
         $admin = User::query()->where('email', 'hendra@hidji.id')->firstOrFail();
-        $susu = Bahan::query()->where('nama', 'Susu cair')->firstOrFail();
+        $susu = Bahan::query()->where('nama', 'Susu UHT')->firstOrFail();
 
         $this->actingAs($admin)->post('/admin/menu', [
             'nama' => 'Matcha Cream',
@@ -288,9 +288,9 @@ class HidjiEndToEndTest extends TestCase
     public function test_admin_can_create_new_ingredients_and_manage_menu_compositions(): void
     {
         $admin = User::query()->where('email', 'hendra@hidji.id')->firstOrFail();
-        $kopiSusu = Menu::query()->where('nama', 'Kopi Susu Hidji')->firstOrFail();
-        $arabika = Bahan::query()->where('nama', 'Biji kopi arabika')->firstOrFail();
-        $susu = Bahan::query()->where('nama', 'Susu cair')->firstOrFail();
+        $kopiSusu = Menu::query()->where('nama', 'Iced Hidji (Reguler)')->firstOrFail();
+        $arabika = Bahan::query()->where('nama', 'Biji kopi')->firstOrFail();
+        $susu = Bahan::query()->where('nama', 'Susu UHT')->firstOrFail();
 
         $this->actingAs($admin)->post('/admin/menu', [
             'nama' => 'Vanilla Latte',
@@ -306,7 +306,7 @@ class HidjiEndToEndTest extends TestCase
                 ],
                 [
                     'jenis' => 'baru',
-                    'nama_bahan' => 'Sirup vanilla',
+                    'nama_bahan' => 'Sirup pandan',
                     'kategori_bahan' => 'Sirup & Pemanis',
                     'satuan' => 'ml',
                     'stok_fisik' => 1200,
@@ -317,14 +317,14 @@ class HidjiEndToEndTest extends TestCase
             ],
         ])->assertRedirect('/admin/menu');
 
-        $vanilla = Bahan::query()->where('nama', 'Sirup vanilla')->firstOrFail();
+        $vanilla = Bahan::query()->where('nama', 'Sirup pandan')->firstOrFail();
         $vanillaMenu = Menu::query()->where('nama', 'Vanilla Latte')->firstOrFail();
         $this->assertDatabaseHas('menu_bahans', [
             'menu_id' => $vanillaMenu->id,
             'bahan_id' => $vanilla->id,
             'takaran' => 15,
         ]);
-        $this->assertSame(1200, $vanilla->stok_fisik);
+        $this->assertEquals(1200, $vanilla->stok_fisik);
         $this->assertSame('Sirup & Pemanis', $vanilla->kategori);
         $this->assertSame(25000, $vanilla->harga_beli);
 
@@ -380,7 +380,7 @@ class HidjiEndToEndTest extends TestCase
         $pelanggan = User::query()->where('email', 'rina@mail.com')->firstOrFail();
         $staf = User::query()->where('email', 'sari@hidji.id')->firstOrFail();
         $admin = User::query()->where('email', 'hendra@hidji.id')->firstOrFail();
-        $kopiSusu = Menu::query()->where('nama', 'Kopi Susu Hidji')->firstOrFail();
+        $kopiSusu = Menu::query()->where('nama', 'Iced Hidji (Reguler)')->firstOrFail();
 
         // Customer screens
         $this->actingAs($pelanggan)->post('/keranjang/tambah', ['menu_id' => $kopiSusu->id]);

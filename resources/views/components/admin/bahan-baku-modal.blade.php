@@ -21,7 +21,7 @@
                         <select id="kategori-bahan-baru" x-ref="kategoriBahan" x-model="rows[activeBahanIndex].kategori_bahan" required
                             class="w-full rounded-full border border-[#D8D8D8] bg-white px-4 py-2.5 text-sm text-[#85766A] focus:border-[#6F4528] focus:outline-none">
                             <option value="" disabled>Pilih kategori</option>
-                            @foreach (['Kopi & Teh', 'Susu & Krimer', 'Sirup & Pemanis', 'Bubuk & Perisa', 'Makanan', 'Lainnya'] as $kategoriBahan)
+                            @foreach (['Kebutuhan Bar', 'Bahan Kopi', 'Bahan Matcha', 'Tambahan', 'Lainnya'] as $kategoriBahan)
                                 <option value="{{ $kategoriBahan }}">{{ $kategoriBahan }}</option>
                             @endforeach
                         </select>
@@ -39,12 +39,12 @@
                 </div>
                 <div>
                     <label for="stok-awal-baru" class="mb-1.5 block text-xs font-semibold text-[#3F2616]">Stok Awal</label>
-                    <input id="stok-awal-baru" type="number" min="0" max="10000000" x-model="rows[activeBahanIndex].stok_fisik" placeholder="Contoh: 5000"
+                    <input id="stok-awal-baru" type="number" min="0" step="any" max="10000000" x-model="rows[activeBahanIndex].stok_fisik" placeholder="Contoh: 5000"
                         class="w-full rounded-full border border-[#D8D8D8] bg-white px-4 py-2.5 text-sm text-[#3F2616] focus:border-[#6F4528] focus:outline-none">
                 </div>
                 <div>
                     <label for="stok-minimum-baru" class="mb-1.5 block text-xs font-semibold text-[#3F2616]">Stok Minimum</label>
-                    <input id="stok-minimum-baru" type="number" min="0" max="10000000" x-model="rows[activeBahanIndex].stok_minimum" placeholder="Contoh: 500"
+                    <input id="stok-minimum-baru" type="number" min="0" step="any" max="10000000" x-model="rows[activeBahanIndex].stok_minimum" placeholder="Contoh: 500"
                         class="w-full rounded-full border border-[#D8D8D8] bg-white px-4 py-2.5 text-sm text-[#3F2616] focus:border-[#6F4528] focus:outline-none">
                 </div>
                 <div>

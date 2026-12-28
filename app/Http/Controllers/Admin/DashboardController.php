@@ -4,10 +4,9 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Bahan;
-use App\Models\DetailPesanan;
-use App\Models\Pesanan;
+use App\Models\Menu;
+use App\Models\RiwayatStok;
 use App\Services\StockService;
-use Illuminate\Support\Carbon;
 use Illuminate\View\View;
 
 class DashboardController extends Controller
@@ -16,82 +15,71 @@ class DashboardController extends Controller
     {
         $stockService->releaseExpiredOrders();
 
-        $today = now()->toDateString();
-        $paidStatuses = [
-            Pesanan::STATUS_DIBAYAR,
-            Pesanan::STATUS_DIPROSES,
-            Pesanan::STATUS_SIAP_AMBIL,
-            Pesanan::STATUS_SELESAI,
-        ];
-
-        $pesananHariIni = Pesanan::query()
-            ->whereDate('created_at', $today)
-            ->whereIn('status', $paidStatuses)
-            ->count();
-
-        $penjualanHariIni = (int) Pesanan::query()
-            ->whereDate('created_at', $today)
-            ->whereIn('status', $paidStatuses)
-            ->sum('total_harga');
-
-        $menungguVerifikasi = Pesanan::query()
-            ->where('status', Pesanan::STATUS_MENUNGGU_BAYAR)
-            ->count();
-
-        $stokMenipis = Bahan::query()
-            ->get()
-            ->filter(fn (Bahan $b) => in_array($b->status_stok, ['menipis', 'habis'], true))
-            ->count();
-
-        $startDate = now()->subDays(6)->startOfDay();
-        $recentPaidOrders = Pesanan::query()
-            ->whereIn('status', $paidStatuses)
-            ->where('created_at', '>=', $startDate)
-            ->get(['created_at', 'total_harga']);
-
-        $dailySales = [];
-        for ($i = 6; $i >= 0; $i--) {
-            $day = Carbon::now()->subDays($i);
-            $dateKey = $day->toDateString();
-            $total = $recentPaidOrders
-                ->filter(fn (Pesanan $p) => $p->created_at->toDateString() === $dateKey)
-                ->sum('total_harga');
-
-            $dailySales[] = [
-                'label' => $day->translatedFormat('D, d M'),
-                'short' => $day->format('d/m'),
-                'total' => (int) $total,
-            ];
-        }
-
-        $maxDailySales = max(1, collect($dailySales)->max('total'));
-
-        $topMenus = DetailPesanan::query()
-            ->whereHas('pesanan', fn ($q) => $q->whereIn('status', $paidStatuses))
-            ->selectRaw('nama_menu_snapshot, SUM(jumlah) as total_terjual, SUM(subtotal) as total_omzet')
-            ->groupBy('nama_menu_snapshot')
-            ->orderByDesc('total_terjual')
-            ->take(5)
+        $allBahans = Bahan::query()
+            ->with('menus:id,nama')
+            ->orderBy('nama')
             ->get();
 
-        $maxMenuSold = max(1, (int) $topMenus->max('total_terjual'));
+        $totalBahan = $allBahans->count();
+        $stokAmanCount = $allBahans->filter(fn (Bahan $b) => $b->status_stok === 'aman')->count();
+        $stokMenipisCount = $allBahans->filter(fn (Bahan $b) => $b->status_stok === 'menipis')->count();
+        $stokHabisCount = $allBahans->filter(fn (Bahan $b) => $b->status_stok === 'habis')->count();
+        $perluRestockCount = $stokMenipisCount + $stokHabisCount;
 
-        $recentOrders = Pesanan::query()
-            ->with(['user', 'details'])
-            ->orderByDesc('created_at')
+        $priorityRestocks = $allBahans
+            ->filter(fn (Bahan $b) => in_array($b->status_stok, ['habis', 'menipis'], true))
+            ->sortBy(fn (Bahan $b) => $b->status_stok === 'habis' ? 0 : 1)
+            ->values()
+            ->map(function (Bahan $bahan): array {
+                $targetStok = max($bahan->stok_minimum * 2, $bahan->stok_minimum + 1);
+                $rekomendasi = max(1, $targetStok - $bahan->stok_tersedia);
+
+                return [
+                    'bahan' => $bahan,
+                    'rekomendasi' => $rekomendasi,
+                ];
+            });
+
+        $today = now()->toDateString();
+        $mutasiHariIni = RiwayatStok::query()
+            ->whereDate('created_at', $today)
+            ->count();
+
+        $recentMutations = RiwayatStok::query()
+            ->with(['bahan:id,nama,satuan', 'user:id,name'])
+            ->latest('id')
             ->take(8)
             ->get();
 
+        $stockByCategory = $allBahans
+            ->groupBy('kategori')
+            ->map(function ($items, string $kategori): array {
+                return [
+                    'kategori' => $kategori,
+                    'total' => $items->count(),
+                    'aman' => $items->filter(fn (Bahan $b) => $b->status_stok === 'aman')->count(),
+                    'perhatian' => $items->filter(fn (Bahan $b) => in_array($b->status_stok, ['menipis', 'habis'], true))->count(),
+                ];
+            })
+            ->sortBy('kategori')
+            ->values();
+
+        $menuTanpaResep = Menu::query()
+            ->where('is_active', true)
+            ->doesntHave('menuBahans')
+            ->count();
+
         return view('admin.dashboard', compact(
-            'pesananHariIni',
-            'penjualanHariIni',
-            'menungguVerifikasi',
-            'stokMenipis',
-            'dailySales',
-            'maxDailySales',
-            'topMenus',
-            'maxMenuSold',
-            'recentOrders',
+            'totalBahan',
+            'stokAmanCount',
+            'stokMenipisCount',
+            'stokHabisCount',
+            'perluRestockCount',
+            'priorityRestocks',
+            'mutasiHariIni',
+            'recentMutations',
+            'stockByCategory',
+            'menuTanpaResep',
         ));
     }
 }

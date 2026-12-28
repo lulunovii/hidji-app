@@ -101,7 +101,7 @@ class StockService
             if (! $bahan) {
                 continue;
             }
-            $bahan->stok_ditahan = max(0, $bahan->stok_ditahan - $qty);
+            $bahan->stok_ditahan = max(0.0, round((float) $bahan->stok_ditahan - $qty, 2));
             $bahan->save();
         }
     }
@@ -131,9 +131,9 @@ class StockService
                 continue;
             }
 
-            $sebelum = $bahan->stok_fisik;
-            $bahan->stok_ditahan = max(0, $bahan->stok_ditahan - $qty);
-            $bahan->stok_fisik = max(0, $bahan->stok_fisik - $qty);
+            $sebelum = (float) $bahan->stok_fisik;
+            $bahan->stok_ditahan = max(0.0, round((float) $bahan->stok_ditahan - $qty, 2));
+            $bahan->stok_fisik = max(0.0, round((float) $bahan->stok_fisik - $qty, 2));
             $bahan->save();
 
             RiwayatStok::query()->create([
@@ -151,16 +151,17 @@ class StockService
     /**
      * Record incoming stock (restock) and log history.
      */
-    public function recordRestock(int $bahanId, int $jumlah, string $alasan, int $userId): RiwayatStok
+    public function recordRestock(int $bahanId, float|int $jumlah, string $alasan, int $userId): RiwayatStok
     {
+        $jumlah = round((float) $jumlah, 2);
         if ($jumlah <= 0) {
             throw new RuntimeException('Jumlah stok masuk harus lebih dari 0.');
         }
 
         return DB::transaction(function () use ($bahanId, $jumlah, $alasan, $userId): RiwayatStok {
             $bahan = Bahan::query()->whereKey($bahanId)->lockForUpdate()->firstOrFail();
-            $sebelum = $bahan->stok_fisik;
-            $sesudah = $sebelum + $jumlah;
+            $sebelum = (float) $bahan->stok_fisik;
+            $sesudah = round($sebelum + $jumlah, 2);
 
             $bahan->stok_fisik = $sesudah;
             $bahan->save();
@@ -171,6 +172,47 @@ class StockService
                 'jumlah' => $jumlah,
                 'stok_sebelum' => $sebelum,
                 'stok_sesudah' => $sesudah,
+                'alasan' => $alasan,
+                'user_id' => $userId,
+            ]);
+        });
+    }
+
+    /**
+     * Adjust physical stock (stock opname / correction) and log history.
+     */
+    public function adjustStock(int $bahanId, float|int $stokAktual, string $alasan, int $userId): ?RiwayatStok
+    {
+        $stokAktual = round((float) $stokAktual, 2);
+        if ($stokAktual < 0) {
+            throw new RuntimeException('Stok fisik aktual tidak boleh kurang dari 0.');
+        }
+
+        return DB::transaction(function () use ($bahanId, $stokAktual, $alasan, $userId): ?RiwayatStok {
+            $bahan = Bahan::query()->whereKey($bahanId)->lockForUpdate()->firstOrFail();
+
+            if ($stokAktual < (float) $bahan->stok_ditahan) {
+                throw new RuntimeException(
+                    "Stok fisik aktual {$bahan->nama} ({$stokAktual} {$bahan->satuan}) tidak boleh lebih kecil dari stok yang sedang ditahan pesanan ({$bahan->stok_ditahan} {$bahan->satuan})."
+                );
+            }
+
+            $sebelum = (float) $bahan->stok_fisik;
+            $selisih = round($stokAktual - $sebelum, 2);
+
+            if (abs($selisih) < 0.0001) {
+                return null;
+            }
+
+            $bahan->stok_fisik = $stokAktual;
+            $bahan->save();
+
+            return RiwayatStok::query()->create([
+                'bahan_id' => $bahan->id,
+                'jenis' => 'koreksi',
+                'jumlah' => $selisih,
+                'stok_sebelum' => $sebelum,
+                'stok_sesudah' => $stokAktual,
                 'alasan' => $alasan,
                 'user_id' => $userId,
             ]);
@@ -194,7 +236,7 @@ class StockService
 
             foreach ($recipes as $recipe) {
                 $bahanId = (int) $recipe->bahan_id;
-                $totals[$bahanId] = ($totals[$bahanId] ?? 0) + ($recipe->takaran * $jumlah);
+                $totals[$bahanId] = round(($totals[$bahanId] ?? 0) + ((float) $recipe->takaran * $jumlah), 2);
             }
         }
 

@@ -1,0 +1,1802 @@
+{
+  "bahans": [
+    {
+      "kode": "BAR12",
+      "nama": "Es batu",
+      "kategori": "Kebutuhan Bar",
+      "satuan": "gram",
+      "stok_fisik": 6000.0,
+      "stok_minimum": 3000.0
+    },
+    {
+      "kode": "BAR14",
+      "nama": "Cup Reguler",
+      "kategori": "Kebutuhan Bar",
+      "satuan": "pcs",
+      "stok_fisik": 425.0,
+      "stok_minimum": 200.0
+    },
+    {
+      "kode": "BAR15",
+      "nama": "Tutup cup",
+      "kategori": "Kebutuhan Bar",
+      "satuan": "pcs",
+      "stok_fisik": 517.0,
+      "stok_minimum": 300.0
+    },
+    {
+      "kode": "BAR16",
+      "nama": "Sedotan",
+      "kategori": "Kebutuhan Bar",
+      "satuan": "pcs",
+      "stok_fisik": 250.0,
+      "stok_minimum": 100.0
+    },
+    {
+      "kode": "BAR19",
+      "nama": "Cup Large",
+      "kategori": "Kebutuhan Bar",
+      "satuan": "pcs",
+      "stok_fisik": 25.0,
+      "stok_minimum": 100.0
+    },
+    {
+      "kode": "KOP01",
+      "nama": "Biji kopi",
+      "kategori": "Bahan Kopi",
+      "satuan": "gram",
+      "stok_fisik": 1200.0,
+      "stok_minimum": 200.0
+    },
+    {
+      "kode": "KOP02",
+      "nama": "Air galon",
+      "kategori": "Bahan Kopi",
+      "satuan": "ml",
+      "stok_fisik": 38000.0,
+      "stok_minimum": 19000.0
+    },
+    {
+      "kode": "KOP03",
+      "nama": "Susu UHT",
+      "kategori": "Bahan Kopi",
+      "satuan": "ml",
+      "stok_fisik": 5000.0,
+      "stok_minimum": 3000.0
+    },
+    {
+      "kode": "KOP04",
+      "nama": "Krimer santos",
+      "kategori": "Bahan Kopi",
+      "satuan": "gram",
+      "stok_fisik": 1000.0,
+      "stok_minimum": 200.0
+    },
+    {
+      "kode": "KOP05",
+      "nama": "SKM carnation",
+      "kategori": "Bahan Kopi",
+      "satuan": "ml",
+      "stok_fisik": 277.5,
+      "stok_minimum": 200.0
+    },
+    {
+      "kode": "KOP06",
+      "nama": "Whipped cream",
+      "kategori": "Bahan Kopi",
+      "satuan": "ml",
+      "stok_fisik": 750.0,
+      "stok_minimum": 200.0
+    },
+    {
+      "kode": "KOP07",
+      "nama": "Caramel crumbs",
+      "kategori": "Bahan Kopi",
+      "satuan": "gram",
+      "stok_fisik": 166.67,
+      "stok_minimum": 100.0
+    },
+    {
+      "kode": "KOP08",
+      "nama": "Sea salt",
+      "kategori": "Bahan Kopi",
+      "satuan": "gram",
+      "stok_fisik": 500.0,
+      "stok_minimum": 250.0
+    },
+    {
+      "kode": "KOP09",
+      "nama": "Orange juice",
+      "kategori": "Bahan Kopi",
+      "satuan": "ml",
+      "stok_fisik": 680.0,
+      "stok_minimum": 200.0
+    },
+    {
+      "kode": "KOP10",
+      "nama": "Lemon kering",
+      "kategori": "Bahan Kopi",
+      "satuan": "gram",
+      "stok_fisik": 125.0,
+      "stok_minimum": 100.0
+    },
+    {
+      "kode": "KOP11",
+      "nama": "Saus caramel",
+      "kategori": "Bahan Kopi",
+      "satuan": "ml",
+      "stok_fisik": 200.0,
+      "stok_minimum": 100.0
+    },
+    {
+      "kode": "KOP12",
+      "nama": "Bubuk red velvet",
+      "kategori": "Bahan Kopi",
+      "satuan": "gram",
+      "stok_fisik": 500.0,
+      "stok_minimum": 200.0
+    },
+    {
+      "kode": "KOP13",
+      "nama": "Bubuk coklat",
+      "kategori": "Bahan Kopi",
+      "satuan": "gram",
+      "stok_fisik": 333.33,
+      "stok_minimum": 200.0
+    },
+    {
+      "kode": "KOP14",
+      "nama": "Sirup butterscotch",
+      "kategori": "Bahan Kopi",
+      "satuan": "ml",
+      "stok_fisik": 750.0,
+      "stok_minimum": 375.0
+    },
+    {
+      "kode": "KOP15",
+      "nama": "Sirup caramel",
+      "kategori": "Bahan Kopi",
+      "satuan": "ml",
+      "stok_fisik": 150.0,
+      "stok_minimum": 375.0
+    },
+    {
+      "kode": "KOP16",
+      "nama": "Sirup gula aren",
+      "kategori": "Bahan Kopi",
+      "satuan": "ml",
+      "stok_fisik": 750.0,
+      "stok_minimum": 375.0
+    },
+    {
+      "kode": "KOP17",
+      "nama": "Sirup vanilla",
+      "kategori": "Bahan Kopi",
+      "satuan": "ml",
+      "stok_fisik": 750.0,
+      "stok_minimum": 375.0
+    },
+    {
+      "kode": "KOP18",
+      "nama": "Sirup salted caramel",
+      "kategori": "Bahan Kopi",
+      "satuan": "ml",
+      "stok_fisik": 750.0,
+      "stok_minimum": 375.0
+    },
+    {
+      "kode": "KOP19",
+      "nama": "Choco chip",
+      "kategori": "Bahan Kopi",
+      "satuan": "gram",
+      "stok_fisik": 500.0,
+      "stok_minimum": 100.0
+    },
+    {
+      "kode": "KOP20",
+      "nama": "Red velvet crumbs",
+      "kategori": "Bahan Kopi",
+      "satuan": "gram",
+      "stok_fisik": 250.0,
+      "stok_minimum": 100.0
+    },
+    {
+      "kode": "KOP21",
+      "nama": "Oat milk",
+      "kategori": "Bahan Kopi",
+      "satuan": "ml",
+      "stok_fisik": 400.0,
+      "stok_minimum": 200.0
+    },
+    {
+      "kode": "KOP22",
+      "nama": "Free lactose milk",
+      "kategori": "Bahan Kopi",
+      "satuan": "ml",
+      "stok_fisik": 800.0,
+      "stok_minimum": 200.0
+    },
+    {
+      "kode": "MAT01",
+      "nama": "Bubuk matcha",
+      "kategori": "Bahan Matcha",
+      "satuan": "gram",
+      "stok_fisik": 0.0,
+      "stok_minimum": 200.0
+    },
+    {
+      "kode": "MAT02",
+      "nama": "Strawberry puree",
+      "kategori": "Bahan Matcha",
+      "satuan": "ml",
+      "stok_fisik": 1000.0,
+      "stok_minimum": 500.0
+    },
+    {
+      "kode": "MAT03",
+      "nama": "Mango puree",
+      "kategori": "Bahan Matcha",
+      "satuan": "ml",
+      "stok_fisik": 1000.0,
+      "stok_minimum": 500.0
+    },
+    {
+      "kode": "MAT04",
+      "nama": "Gula cair",
+      "kategori": "Bahan Matcha",
+      "satuan": "ml",
+      "stok_fisik": 750.0,
+      "stok_minimum": 200.0
+    },
+    {
+      "kode": "MAT05",
+      "nama": "Hojicha",
+      "kategori": "Bahan Matcha",
+      "satuan": "gram",
+      "stok_fisik": 50.0,
+      "stok_minimum": 0.0
+    },
+    {
+      "kode": "MAT06",
+      "nama": "Sirup strawberry",
+      "kategori": "Bahan Matcha",
+      "satuan": "ml",
+      "stok_fisik": 120.0,
+      "stok_minimum": 0.0
+    },
+    {
+      "kode": "MAT07",
+      "nama": "Oreo",
+      "kategori": "Bahan Matcha",
+      "satuan": "gram",
+      "stok_fisik": 420.0,
+      "stok_minimum": 100.0
+    },
+    {
+      "kode": "TMB01",
+      "nama": "Es krim vanilla",
+      "kategori": "Tambahan",
+      "satuan": "gram",
+      "stok_fisik": 1000.0,
+      "stok_minimum": 200.0
+    },
+    {
+      "kode": "TMB02",
+      "nama": "Bahan teh (Roasted Milktea)",
+      "kategori": "Tambahan",
+      "satuan": "gram",
+      "stok_fisik": 1000.0,
+      "stok_minimum": 200.0
+    }
+  ],
+  "menus": [
+    {
+      "nama": "Butterscotch Seasalt Cream (Reguler)",
+      "kategori": "Hidji Specials",
+      "harga": 25000,
+      "resep": [
+        [
+          "Biji kopi",
+          18.0
+        ],
+        [
+          "Susu UHT",
+          120.0
+        ],
+        [
+          "Sirup butterscotch",
+          20.0
+        ],
+        [
+          "Whipped cream",
+          30.0
+        ],
+        [
+          "Sea salt",
+          0.5
+        ],
+        [
+          "Es batu",
+          100.0
+        ],
+        [
+          "Cup Reguler",
+          1.0
+        ],
+        [
+          "Tutup cup",
+          1.0
+        ],
+        [
+          "Sedotan",
+          1.0
+        ]
+      ]
+    },
+    {
+      "nama": "Butterscotch Seasalt Cream (Large)",
+      "kategori": "Hidji Specials",
+      "harga": 30000,
+      "resep": [
+        [
+          "Biji kopi",
+          23.0
+        ],
+        [
+          "Susu UHT",
+          155.0
+        ],
+        [
+          "Sirup butterscotch",
+          26.0
+        ],
+        [
+          "Whipped cream",
+          39.0
+        ],
+        [
+          "Sea salt",
+          1.0
+        ],
+        [
+          "Es batu",
+          130.0
+        ],
+        [
+          "Cup Large",
+          1.0
+        ],
+        [
+          "Tutup cup",
+          1.0
+        ],
+        [
+          "Sedotan",
+          1.0
+        ]
+      ]
+    },
+    {
+      "nama": "Iced Hidji (Reguler)",
+      "kategori": "Hidji Specials",
+      "harga": 20000,
+      "resep": [
+        [
+          "Biji kopi",
+          18.0
+        ],
+        [
+          "Susu UHT",
+          120.0
+        ],
+        [
+          "Es batu",
+          100.0
+        ],
+        [
+          "Cup Reguler",
+          1.0
+        ],
+        [
+          "Tutup cup",
+          1.0
+        ],
+        [
+          "Sedotan",
+          1.0
+        ]
+      ]
+    },
+    {
+      "nama": "Iced Hidji (Large)",
+      "kategori": "Hidji Specials",
+      "harga": 25000,
+      "resep": [
+        [
+          "Biji kopi",
+          23.0
+        ],
+        [
+          "Susu UHT",
+          155.0
+        ],
+        [
+          "Es batu",
+          130.0
+        ],
+        [
+          "Cup Large",
+          1.0
+        ],
+        [
+          "Tutup cup",
+          1.0
+        ],
+        [
+          "Sedotan",
+          1.0
+        ]
+      ]
+    },
+    {
+      "nama": "Hidjicano (Reguler)",
+      "kategori": "Hidji Specials",
+      "harga": 22000,
+      "resep": [
+        [
+          "Biji kopi",
+          18.0
+        ],
+        [
+          "Susu UHT",
+          100.0
+        ],
+        [
+          "Es batu",
+          100.0
+        ],
+        [
+          "Cup Reguler",
+          1.0
+        ],
+        [
+          "Tutup cup",
+          1.0
+        ],
+        [
+          "Sedotan",
+          1.0
+        ]
+      ]
+    },
+    {
+      "nama": "Hidjicano (Large)",
+      "kategori": "Hidji Specials",
+      "harga": 27000,
+      "resep": [
+        [
+          "Biji kopi",
+          23.0
+        ],
+        [
+          "Susu UHT",
+          130.0
+        ],
+        [
+          "Es batu",
+          130.0
+        ],
+        [
+          "Cup Large",
+          1.0
+        ],
+        [
+          "Tutup cup",
+          1.0
+        ],
+        [
+          "Sedotan",
+          1.0
+        ]
+      ]
+    },
+    {
+      "nama": "Hidji Float (Reguler)",
+      "kategori": "Hidji Specials",
+      "harga": 23000,
+      "resep": [
+        [
+          "Biji kopi",
+          18.0
+        ],
+        [
+          "Susu UHT",
+          100.0
+        ],
+        [
+          "Es krim vanilla",
+          50.0
+        ],
+        [
+          "Es batu",
+          80.0
+        ],
+        [
+          "Cup Reguler",
+          1.0
+        ],
+        [
+          "Tutup cup",
+          1.0
+        ],
+        [
+          "Sedotan",
+          1.0
+        ]
+      ]
+    },
+    {
+      "nama": "Hidji Float (Large)",
+      "kategori": "Hidji Specials",
+      "harga": 28000,
+      "resep": [
+        [
+          "Biji kopi",
+          23.0
+        ],
+        [
+          "Susu UHT",
+          130.0
+        ],
+        [
+          "Es krim vanilla",
+          65.0
+        ],
+        [
+          "Es batu",
+          105.0
+        ],
+        [
+          "Cup Large",
+          1.0
+        ],
+        [
+          "Tutup cup",
+          1.0
+        ],
+        [
+          "Sedotan",
+          1.0
+        ]
+      ]
+    },
+    {
+      "nama": "Caramel Macchiato (Reguler)",
+      "kategori": "Milkbased",
+      "harga": 23000,
+      "resep": [
+        [
+          "Biji kopi",
+          18.0
+        ],
+        [
+          "Susu UHT",
+          120.0
+        ],
+        [
+          "Sirup caramel",
+          15.0
+        ],
+        [
+          "Saus caramel",
+          10.0
+        ],
+        [
+          "Es batu",
+          100.0
+        ],
+        [
+          "Cup Reguler",
+          1.0
+        ],
+        [
+          "Tutup cup",
+          1.0
+        ],
+        [
+          "Sedotan",
+          1.0
+        ]
+      ]
+    },
+    {
+      "nama": "Caramel Macchiato (Large)",
+      "kategori": "Milkbased",
+      "harga": 28000,
+      "resep": [
+        [
+          "Biji kopi",
+          23.0
+        ],
+        [
+          "Susu UHT",
+          155.0
+        ],
+        [
+          "Sirup caramel",
+          20.0
+        ],
+        [
+          "Saus caramel",
+          13.0
+        ],
+        [
+          "Es batu",
+          130.0
+        ],
+        [
+          "Cup Large",
+          1.0
+        ],
+        [
+          "Tutup cup",
+          1.0
+        ],
+        [
+          "Sedotan",
+          1.0
+        ]
+      ]
+    },
+    {
+      "nama": "Aren Latte (Reguler)",
+      "kategori": "Milkbased",
+      "harga": 20000,
+      "resep": [
+        [
+          "Biji kopi",
+          18.0
+        ],
+        [
+          "Susu UHT",
+          120.0
+        ],
+        [
+          "Sirup gula aren",
+          20.0
+        ],
+        [
+          "Es batu",
+          100.0
+        ],
+        [
+          "Cup Reguler",
+          1.0
+        ],
+        [
+          "Tutup cup",
+          1.0
+        ],
+        [
+          "Sedotan",
+          1.0
+        ]
+      ]
+    },
+    {
+      "nama": "Aren Latte (Large)",
+      "kategori": "Milkbased",
+      "harga": 25000,
+      "resep": [
+        [
+          "Biji kopi",
+          23.0
+        ],
+        [
+          "Susu UHT",
+          155.0
+        ],
+        [
+          "Sirup gula aren",
+          26.0
+        ],
+        [
+          "Es batu",
+          130.0
+        ],
+        [
+          "Cup Large",
+          1.0
+        ],
+        [
+          "Tutup cup",
+          1.0
+        ],
+        [
+          "Sedotan",
+          1.0
+        ]
+      ]
+    },
+    {
+      "nama": "Flavour Latte - Vanilla (Reguler)",
+      "kategori": "Milkbased",
+      "harga": 22000,
+      "resep": [
+        [
+          "Biji kopi",
+          18.0
+        ],
+        [
+          "Susu UHT",
+          120.0
+        ],
+        [
+          "Sirup vanilla",
+          20.0
+        ],
+        [
+          "Es batu",
+          100.0
+        ],
+        [
+          "Cup Reguler",
+          1.0
+        ],
+        [
+          "Tutup cup",
+          1.0
+        ],
+        [
+          "Sedotan",
+          1.0
+        ]
+      ]
+    },
+    {
+      "nama": "Flavour Latte - Butterscotch (Reguler)",
+      "kategori": "Milkbased",
+      "harga": 22000,
+      "resep": [
+        [
+          "Biji kopi",
+          18.0
+        ],
+        [
+          "Susu UHT",
+          120.0
+        ],
+        [
+          "Sirup butterscotch",
+          20.0
+        ],
+        [
+          "Es batu",
+          100.0
+        ],
+        [
+          "Cup Reguler",
+          1.0
+        ],
+        [
+          "Tutup cup",
+          1.0
+        ],
+        [
+          "Sedotan",
+          1.0
+        ]
+      ]
+    },
+    {
+      "nama": "Flavour Latte - Caramel (Reguler)",
+      "kategori": "Milkbased",
+      "harga": 22000,
+      "resep": [
+        [
+          "Biji kopi",
+          18.0
+        ],
+        [
+          "Susu UHT",
+          120.0
+        ],
+        [
+          "Sirup caramel",
+          20.0
+        ],
+        [
+          "Es batu",
+          100.0
+        ],
+        [
+          "Cup Reguler",
+          1.0
+        ],
+        [
+          "Tutup cup",
+          1.0
+        ],
+        [
+          "Sedotan",
+          1.0
+        ]
+      ]
+    },
+    {
+      "nama": "Flavour Latte - Salted Caramel (Reguler)",
+      "kategori": "Milkbased",
+      "harga": 22000,
+      "resep": [
+        [
+          "Biji kopi",
+          18.0
+        ],
+        [
+          "Susu UHT",
+          120.0
+        ],
+        [
+          "Sirup salted caramel",
+          20.0
+        ],
+        [
+          "Es batu",
+          100.0
+        ],
+        [
+          "Cup Reguler",
+          1.0
+        ],
+        [
+          "Tutup cup",
+          1.0
+        ],
+        [
+          "Sedotan",
+          1.0
+        ]
+      ]
+    },
+    {
+      "nama": "Flavour Latte - Vanilla (Large)",
+      "kategori": "Milkbased",
+      "harga": 27000,
+      "resep": [
+        [
+          "Biji kopi",
+          23.0
+        ],
+        [
+          "Susu UHT",
+          155.0
+        ],
+        [
+          "Sirup vanilla",
+          26.0
+        ],
+        [
+          "Es batu",
+          130.0
+        ],
+        [
+          "Cup Large",
+          1.0
+        ],
+        [
+          "Tutup cup",
+          1.0
+        ],
+        [
+          "Sedotan",
+          1.0
+        ]
+      ]
+    },
+    {
+      "nama": "Flavour Latte - Butterscotch (Large)",
+      "kategori": "Milkbased",
+      "harga": 27000,
+      "resep": [
+        [
+          "Biji kopi",
+          23.0
+        ],
+        [
+          "Susu UHT",
+          155.0
+        ],
+        [
+          "Sirup butterscotch",
+          26.0
+        ],
+        [
+          "Es batu",
+          130.0
+        ],
+        [
+          "Cup Large",
+          1.0
+        ],
+        [
+          "Tutup cup",
+          1.0
+        ],
+        [
+          "Sedotan",
+          1.0
+        ]
+      ]
+    },
+    {
+      "nama": "Flavour Latte - Caramel (Large)",
+      "kategori": "Milkbased",
+      "harga": 27000,
+      "resep": [
+        [
+          "Biji kopi",
+          23.0
+        ],
+        [
+          "Susu UHT",
+          155.0
+        ],
+        [
+          "Sirup caramel",
+          26.0
+        ],
+        [
+          "Es batu",
+          130.0
+        ],
+        [
+          "Cup Large",
+          1.0
+        ],
+        [
+          "Tutup cup",
+          1.0
+        ],
+        [
+          "Sedotan",
+          1.0
+        ]
+      ]
+    },
+    {
+      "nama": "Flavour Latte - Salted Caramel (Large)",
+      "kategori": "Milkbased",
+      "harga": 27000,
+      "resep": [
+        [
+          "Biji kopi",
+          23.0
+        ],
+        [
+          "Susu UHT",
+          155.0
+        ],
+        [
+          "Sirup salted caramel",
+          26.0
+        ],
+        [
+          "Es batu",
+          130.0
+        ],
+        [
+          "Cup Large",
+          1.0
+        ],
+        [
+          "Tutup cup",
+          1.0
+        ],
+        [
+          "Sedotan",
+          1.0
+        ]
+      ]
+    },
+    {
+      "nama": "Americano Hot",
+      "kategori": "Basic Coffee",
+      "harga": 15000,
+      "resep": [
+        [
+          "Biji kopi",
+          18.0
+        ],
+        [
+          "Air galon",
+          150.0
+        ],
+        [
+          "Cup Reguler",
+          1.0
+        ],
+        [
+          "Tutup cup",
+          1.0
+        ]
+      ]
+    },
+    {
+      "nama": "Americano Ice (Reguler)",
+      "kategori": "Basic Coffee",
+      "harga": 15000,
+      "resep": [
+        [
+          "Biji kopi",
+          18.0
+        ],
+        [
+          "Es batu",
+          120.0
+        ],
+        [
+          "Air galon",
+          120.0
+        ],
+        [
+          "Cup Reguler",
+          1.0
+        ],
+        [
+          "Tutup cup",
+          1.0
+        ],
+        [
+          "Sedotan",
+          1.0
+        ]
+      ]
+    },
+    {
+      "nama": "Americano Ice (Large)",
+      "kategori": "Basic Coffee",
+      "harga": 20000,
+      "resep": [
+        [
+          "Biji kopi",
+          23.0
+        ],
+        [
+          "Es batu",
+          155.0
+        ],
+        [
+          "Air galon",
+          155.0
+        ],
+        [
+          "Cup Large",
+          1.0
+        ],
+        [
+          "Tutup cup",
+          1.0
+        ],
+        [
+          "Sedotan",
+          1.0
+        ]
+      ]
+    },
+    {
+      "nama": "Cafe Latte Hot",
+      "kategori": "Basic Coffee",
+      "harga": 18000,
+      "resep": [
+        [
+          "Biji kopi",
+          18.0
+        ],
+        [
+          "Susu UHT",
+          150.0
+        ],
+        [
+          "Cup Reguler",
+          1.0
+        ],
+        [
+          "Tutup cup",
+          1.0
+        ]
+      ]
+    },
+    {
+      "nama": "Cafe Latte Ice (Reguler)",
+      "kategori": "Basic Coffee",
+      "harga": 18000,
+      "resep": [
+        [
+          "Biji kopi",
+          18.0
+        ],
+        [
+          "Susu UHT",
+          120.0
+        ],
+        [
+          "Es batu",
+          100.0
+        ],
+        [
+          "Cup Reguler",
+          1.0
+        ],
+        [
+          "Tutup cup",
+          1.0
+        ],
+        [
+          "Sedotan",
+          1.0
+        ]
+      ]
+    },
+    {
+      "nama": "Cafe Latte Ice (Large)",
+      "kategori": "Basic Coffee",
+      "harga": 23000,
+      "resep": [
+        [
+          "Biji kopi",
+          23.0
+        ],
+        [
+          "Susu UHT",
+          155.0
+        ],
+        [
+          "Es batu",
+          130.0
+        ],
+        [
+          "Cup Large",
+          1.0
+        ],
+        [
+          "Tutup cup",
+          1.0
+        ],
+        [
+          "Sedotan",
+          1.0
+        ]
+      ]
+    },
+    {
+      "nama": "Matcha Latte (Reguler)",
+      "kategori": "Matcha Series",
+      "harga": 20000,
+      "resep": [
+        [
+          "Bubuk matcha",
+          4.0
+        ],
+        [
+          "Gula cair",
+          15.0
+        ],
+        [
+          "Susu UHT",
+          120.0
+        ],
+        [
+          "Es batu",
+          100.0
+        ],
+        [
+          "Cup Reguler",
+          1.0
+        ],
+        [
+          "Tutup cup",
+          1.0
+        ],
+        [
+          "Sedotan",
+          1.0
+        ]
+      ]
+    },
+    {
+      "nama": "Matcha Latte (Large)",
+      "kategori": "Matcha Series",
+      "harga": 25000,
+      "resep": [
+        [
+          "Bubuk matcha",
+          5.0
+        ],
+        [
+          "Gula cair",
+          20.0
+        ],
+        [
+          "Susu UHT",
+          155.0
+        ],
+        [
+          "Es batu",
+          130.0
+        ],
+        [
+          "Cup Large",
+          1.0
+        ],
+        [
+          "Tutup cup",
+          1.0
+        ],
+        [
+          "Sedotan",
+          1.0
+        ]
+      ]
+    },
+    {
+      "nama": "Strawberry Matcha (Reguler)",
+      "kategori": "Matcha Series",
+      "harga": 23000,
+      "resep": [
+        [
+          "Bubuk matcha",
+          4.0
+        ],
+        [
+          "Strawberry puree",
+          30.0
+        ],
+        [
+          "Susu UHT",
+          120.0
+        ],
+        [
+          "Es batu",
+          100.0
+        ],
+        [
+          "Cup Reguler",
+          1.0
+        ],
+        [
+          "Tutup cup",
+          1.0
+        ],
+        [
+          "Sedotan",
+          1.0
+        ]
+      ]
+    },
+    {
+      "nama": "Strawberry Matcha (Large)",
+      "kategori": "Matcha Series",
+      "harga": 27000,
+      "resep": [
+        [
+          "Bubuk matcha",
+          5.0
+        ],
+        [
+          "Strawberry puree",
+          39.0
+        ],
+        [
+          "Susu UHT",
+          155.0
+        ],
+        [
+          "Es batu",
+          130.0
+        ],
+        [
+          "Cup Large",
+          1.0
+        ],
+        [
+          "Tutup cup",
+          1.0
+        ],
+        [
+          "Sedotan",
+          1.0
+        ]
+      ]
+    },
+    {
+      "nama": "Mango Matcha (Reguler)",
+      "kategori": "Matcha Series",
+      "harga": 23000,
+      "resep": [
+        [
+          "Bubuk matcha",
+          4.0
+        ],
+        [
+          "Mango puree",
+          30.0
+        ],
+        [
+          "Susu UHT",
+          120.0
+        ],
+        [
+          "Es batu",
+          100.0
+        ],
+        [
+          "Cup Reguler",
+          1.0
+        ],
+        [
+          "Tutup cup",
+          1.0
+        ],
+        [
+          "Sedotan",
+          1.0
+        ]
+      ]
+    },
+    {
+      "nama": "Mango Matcha (Large)",
+      "kategori": "Matcha Series",
+      "harga": 27000,
+      "resep": [
+        [
+          "Bubuk matcha",
+          5.0
+        ],
+        [
+          "Mango puree",
+          39.0
+        ],
+        [
+          "Susu UHT",
+          155.0
+        ],
+        [
+          "Es batu",
+          130.0
+        ],
+        [
+          "Cup Large",
+          1.0
+        ],
+        [
+          "Tutup cup",
+          1.0
+        ],
+        [
+          "Sedotan",
+          1.0
+        ]
+      ]
+    },
+    {
+      "nama": "Pink Matcha (Reguler)",
+      "kategori": "Matcha Series",
+      "harga": 25000,
+      "resep": [
+        [
+          "Bubuk matcha",
+          4.0
+        ],
+        [
+          "Sirup strawberry",
+          20.0
+        ],
+        [
+          "Susu UHT",
+          120.0
+        ],
+        [
+          "Es batu",
+          100.0
+        ],
+        [
+          "Cup Reguler",
+          1.0
+        ],
+        [
+          "Tutup cup",
+          1.0
+        ],
+        [
+          "Sedotan",
+          1.0
+        ]
+      ]
+    },
+    {
+      "nama": "Pink Matcha (Large)",
+      "kategori": "Matcha Series",
+      "harga": 30000,
+      "resep": [
+        [
+          "Bubuk matcha",
+          5.0
+        ],
+        [
+          "Sirup strawberry",
+          26.0
+        ],
+        [
+          "Susu UHT",
+          155.0
+        ],
+        [
+          "Es batu",
+          130.0
+        ],
+        [
+          "Cup Large",
+          1.0
+        ],
+        [
+          "Tutup cup",
+          1.0
+        ],
+        [
+          "Sedotan",
+          1.0
+        ]
+      ]
+    },
+    {
+      "nama": "Matcha Seasalt Cream (Reguler)",
+      "kategori": "Matcha Series",
+      "harga": 25000,
+      "resep": [
+        [
+          "Bubuk matcha",
+          4.0
+        ],
+        [
+          "Gula cair",
+          10.0
+        ],
+        [
+          "Susu UHT",
+          120.0
+        ],
+        [
+          "Whipped cream",
+          30.0
+        ],
+        [
+          "Sea salt",
+          0.5
+        ],
+        [
+          "Es batu",
+          100.0
+        ],
+        [
+          "Cup Reguler",
+          1.0
+        ],
+        [
+          "Tutup cup",
+          1.0
+        ],
+        [
+          "Sedotan",
+          1.0
+        ]
+      ]
+    },
+    {
+      "nama": "Matcha Seasalt Cream (Large)",
+      "kategori": "Matcha Series",
+      "harga": 30000,
+      "resep": [
+        [
+          "Bubuk matcha",
+          5.0
+        ],
+        [
+          "Gula cair",
+          13.0
+        ],
+        [
+          "Susu UHT",
+          155.0
+        ],
+        [
+          "Whipped cream",
+          39.0
+        ],
+        [
+          "Sea salt",
+          1.0
+        ],
+        [
+          "Es batu",
+          130.0
+        ],
+        [
+          "Cup Large",
+          1.0
+        ],
+        [
+          "Tutup cup",
+          1.0
+        ],
+        [
+          "Sedotan",
+          1.0
+        ]
+      ]
+    },
+    {
+      "nama": "Roasted Milktea (Reguler)",
+      "kategori": "Tea Series",
+      "harga": 20000,
+      "resep": [
+        [
+          "Bahan teh (Roasted Milktea)",
+          5.0
+        ],
+        [
+          "Susu UHT",
+          100.0
+        ],
+        [
+          "SKM carnation",
+          20.0
+        ],
+        [
+          "Es batu",
+          100.0
+        ],
+        [
+          "Cup Reguler",
+          1.0
+        ],
+        [
+          "Tutup cup",
+          1.0
+        ],
+        [
+          "Sedotan",
+          1.0
+        ]
+      ]
+    },
+    {
+      "nama": "Roasted Milktea (Large)",
+      "kategori": "Tea Series",
+      "harga": 25000,
+      "resep": [
+        [
+          "Bahan teh (Roasted Milktea)",
+          7.0
+        ],
+        [
+          "Susu UHT",
+          130.0
+        ],
+        [
+          "SKM carnation",
+          26.0
+        ],
+        [
+          "Es batu",
+          130.0
+        ],
+        [
+          "Cup Large",
+          1.0
+        ],
+        [
+          "Tutup cup",
+          1.0
+        ],
+        [
+          "Sedotan",
+          1.0
+        ]
+      ]
+    },
+    {
+      "nama": "Hojicha Tea (Reguler)",
+      "kategori": "Tea Series",
+      "harga": 15000,
+      "resep": [
+        [
+          "Hojicha",
+          4.0
+        ],
+        [
+          "Air galon",
+          200.0
+        ],
+        [
+          "Es batu",
+          100.0
+        ],
+        [
+          "Cup Reguler",
+          1.0
+        ],
+        [
+          "Tutup cup",
+          1.0
+        ],
+        [
+          "Sedotan",
+          1.0
+        ]
+      ]
+    },
+    {
+      "nama": "Hojicha Tea (Large)",
+      "kategori": "Tea Series",
+      "harga": 20000,
+      "resep": [
+        [
+          "Hojicha",
+          5.0
+        ],
+        [
+          "Air galon",
+          260.0
+        ],
+        [
+          "Es batu",
+          130.0
+        ],
+        [
+          "Cup Large",
+          1.0
+        ],
+        [
+          "Tutup cup",
+          1.0
+        ],
+        [
+          "Sedotan",
+          1.0
+        ]
+      ]
+    },
+    {
+      "nama": "Red velvet (Reguler)",
+      "kategori": "Others",
+      "harga": 20000,
+      "resep": [
+        [
+          "Bubuk red velvet",
+          25.0
+        ],
+        [
+          "Susu UHT",
+          150.0
+        ],
+        [
+          "Red velvet crumbs",
+          5.0
+        ],
+        [
+          "Es batu",
+          100.0
+        ],
+        [
+          "Cup Reguler",
+          1.0
+        ],
+        [
+          "Tutup cup",
+          1.0
+        ],
+        [
+          "Sedotan",
+          1.0
+        ]
+      ]
+    },
+    {
+      "nama": "Red velvet (Large)",
+      "kategori": "Others",
+      "harga": 25000,
+      "resep": [
+        [
+          "Bubuk red velvet",
+          33.0
+        ],
+        [
+          "Susu UHT",
+          195.0
+        ],
+        [
+          "Red velvet crumbs",
+          7.0
+        ],
+        [
+          "Es batu",
+          130.0
+        ],
+        [
+          "Cup Large",
+          1.0
+        ],
+        [
+          "Tutup cup",
+          1.0
+        ],
+        [
+          "Sedotan",
+          1.0
+        ]
+      ]
+    },
+    {
+      "nama": "Chocolate (Reguler)",
+      "kategori": "Others",
+      "harga": 20000,
+      "resep": [
+        [
+          "Bubuk coklat",
+          25.0
+        ],
+        [
+          "Susu UHT",
+          150.0
+        ],
+        [
+          "Es batu",
+          100.0
+        ],
+        [
+          "Cup Reguler",
+          1.0
+        ],
+        [
+          "Tutup cup",
+          1.0
+        ],
+        [
+          "Sedotan",
+          1.0
+        ]
+      ]
+    },
+    {
+      "nama": "Chocolate (Large)",
+      "kategori": "Others",
+      "harga": 25000,
+      "resep": [
+        [
+          "Bubuk coklat",
+          33.0
+        ],
+        [
+          "Susu UHT",
+          195.0
+        ],
+        [
+          "Es batu",
+          130.0
+        ],
+        [
+          "Cup Large",
+          1.0
+        ],
+        [
+          "Tutup cup",
+          1.0
+        ],
+        [
+          "Sedotan",
+          1.0
+        ]
+      ]
+    }
+  ]
+}

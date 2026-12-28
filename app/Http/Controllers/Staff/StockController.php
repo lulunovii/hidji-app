@@ -20,7 +20,7 @@ class StockController extends Controller
         $stockService->releaseExpiredOrders();
 
         $filter = $request->string('status')->toString() ?: 'semua';
-        $allBahans = Bahan::query()->orderBy('nama')->get();
+        $allBahans = Bahan::query()->with(['menus.menuBahans.bahan'])->orderBy('nama')->get();
 
         $counts = [
             'aman' => $allBahans->filter(fn (Bahan $b) => $b->status_stok === 'aman')->count(),
@@ -33,7 +33,31 @@ class StockController extends Controller
             default => $allBahans,
         };
 
-        return view('staff.stok', compact('bahans', 'counts', 'filter'));
+        $detailMap = $allBahans->mapWithKeys(function (Bahan $bahan): array {
+            return [
+                $bahan->id => [
+                    'id' => $bahan->id,
+                    'nama' => $bahan->nama,
+                    'kategori' => $bahan->kategori,
+                    'satuan' => $bahan->satuan,
+                    'stok_fisik' => $bahan->stok_fisik,
+                    'stok_ditahan' => $bahan->stok_ditahan,
+                    'stok_tersedia' => $bahan->stok_tersedia,
+                    'stok_minimum' => $bahan->stok_minimum,
+                    'status_stok' => $bahan->status_stok,
+                    'menus' => $bahan->menus->map(fn ($menu) => [
+                        'id' => $menu->id,
+                        'nama' => $menu->nama,
+                        'kategori' => $menu->kategori,
+                        'takaran' => (float) $menu->pivot->takaran,
+                        'estimasi_porsi' => $menu->estimasi_porsi,
+                        'is_active' => (bool) $menu->is_active,
+                    ])->values()->all(),
+                ],
+            ];
+        })->all();
+
+        return view('staff.stok', compact('bahans', 'counts', 'filter', 'detailMap'));
     }
 
     public function composition(Request $request, StockService $stockService): View

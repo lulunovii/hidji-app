@@ -16,7 +16,7 @@ class MenuBahan extends Model
     protected function casts(): array
     {
         return [
-            'takaran' => 'integer',
+            'takaran' => 'float',
         ];
     }
 

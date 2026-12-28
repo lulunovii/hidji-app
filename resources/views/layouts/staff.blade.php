@@ -17,7 +17,7 @@
 
     <div class="flex min-h-screen flex-col lg:flex-row">
         {{-- Left Operational Sidebar (260px) --}}
-        <aside class="flex w-full shrink-0 flex-col justify-between bg-[#3F2616] p-6 text-[#F8F2E7] lg:w-[260px]">
+        <aside class="flex w-full shrink-0 flex-col justify-between bg-[#3F2616] p-6 text-[#F8F2E7] lg:sticky lg:top-0 lg:h-screen lg:w-[260px] lg:overflow-y-auto">
             <div>
                 <div class="flex items-center justify-between">
                     <a href="{{ route('staf.antrean') }}">

@@ -39,7 +39,7 @@ class HomeController extends Controller
             ->where('is_active', true)
             ->orderBy('id');
 
-        if ($kategori !== 'Semua' && in_array($kategori, ['Kopi', 'Non-Kopi', 'Makanan'], true)) {
+        if ($kategori !== 'Semua' && in_array($kategori, ['Hidji Specials', 'Milkbased', 'Basic Coffee', 'Matcha Series', 'Tea Series', 'Others', 'Kopi', 'Non-Kopi', 'Makanan'], true)) {
             $query->where('kategori', $kategori);
         }
 

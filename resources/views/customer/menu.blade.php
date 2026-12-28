@@ -29,7 +29,7 @@
 
         {{-- Category Filter Pills --}}
         <div class="mt-6 flex flex-wrap items-center gap-2.5">
-            @foreach (['Semua', 'Kopi', 'Non-Kopi', 'Makanan'] as $cat)
+            @foreach (['Semua', 'Hidji Specials', 'Milkbased', 'Basic Coffee', 'Matcha Series', 'Tea Series', 'Others'] as $cat)
                 <a href="{{ route('menu.index', ['kategori' => $cat, 'q' => $search]) }}"
                     class="rounded-full px-5 py-2 text-sm font-semibold transition {{ $activeKategori === $cat ? 'bg-[#3F2616] text-white shadow-sm' : 'border border-[#E8DECC] bg-white text-[#3F2616] hover:border-[#C9A98A]' }}">
                     {{ $cat }}

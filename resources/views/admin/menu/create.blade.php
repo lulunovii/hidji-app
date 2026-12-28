@@ -66,7 +66,7 @@
                     <label for="kategori" class="mb-1.5 block text-sm font-semibold text-[#3F2616]">Kategori</label>
                     <select id="kategori" name="kategori" required
                         class="w-full rounded-2xl border border-[#E8DECC] bg-[#F8F2E7]/40 px-4 py-3 text-sm text-[#3F2616] focus:border-[#6F4528] focus:bg-white focus:outline-none">
-                        @foreach (['Kopi', 'Non-Kopi', 'Makanan'] as $kat)
+                        @foreach (['Hidji Specials', 'Milkbased', 'Basic Coffee', 'Matcha Series', 'Tea Series', 'Others'] as $kat)
                             <option value="{{ $kat }}" @selected(old('kategori') === $kat)>{{ $kat }}</option>
                         @endforeach
                     </select>
@@ -144,7 +144,7 @@
                                 </div>
                             </template>
                             <div class="w-36">
-                                <input type="number" min="1" :name="'bahans[' + index + '][takaran]'" x-model.number="row.takaran" required
+                                <input type="number" min="0.01" step="any" :name="'bahans[' + index + '][takaran]'" x-model.number="row.takaran" required
                                     placeholder="Takaran"
                                     class="w-full rounded-xl border border-[#E8DECC] bg-white px-3 py-2 text-sm text-[#3F2616]">
                             </div>

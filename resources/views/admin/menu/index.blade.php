@@ -16,7 +16,7 @@
 
         <div class="mb-6 flex flex-wrap items-center justify-between gap-4">
             <div class="flex flex-wrap gap-2">
-                @foreach (['Semua', 'Kopi', 'Non-Kopi', 'Makanan'] as $cat)
+                @foreach (['Semua', 'Hidji Specials', 'Milkbased', 'Basic Coffee', 'Matcha Series', 'Tea Series', 'Others'] as $cat)
                     <a href="{{ route('admin.menu.index', ['kategori' => $cat, 'q' => $search]) }}"
                         class="rounded-full px-5 py-2 text-sm font-semibold {{ $activeKategori === $cat ? 'bg-[#3F2616] text-white' : 'border border-[#E8DECC] bg-white text-[#3F2616]' }}">
                         {{ $cat }}

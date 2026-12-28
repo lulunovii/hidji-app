@@ -10,6 +10,7 @@ use App\Models\Pengaturan;
 use App\Models\Pesanan;
 use App\Models\RiwayatStok;
 use App\Models\User;
+use App\Services\StockService;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
 
@@ -78,124 +79,75 @@ class DatabaseSeeder extends Seeder
             'updated_by' => $hendra->id,
         ]);
 
-        // 3. Raw Materials (bahans)
-        $arabika = Bahan::query()->create([
-            'nama' => 'Biji kopi arabika',
-            'satuan' => 'gram',
-            'stok_fisik' => 5028,
-            'stok_ditahan' => 18,
-            'stok_minimum' => 1000,
-        ]);
+        // 3. Official Hidji Raw Materials & Packaging (Master Bahan + Tambahan)
+        $masterData = json_decode(
+            file_get_contents(database_path('seeders/data/hidji_master_data.json')),
+            true,
+            512,
+            JSON_THROW_ON_ERROR
+        );
 
-        $susu = Bahan::query()->create([
-            'nama' => 'Susu cair',
-            'satuan' => 'ml',
-            'stok_fisik' => 8000,
-            'stok_ditahan' => 0,
-            'stok_minimum' => 2000,
-        ]);
+        $bahanByName = [];
+        foreach ($masterData['bahans'] as $item) {
+            $bahan = Bahan::query()->create([
+                'nama' => $item['nama'],
+                'kategori' => $item['kategori'],
+                'satuan' => $item['satuan'],
+                'stok_fisik' => $item['stok_fisik'],
+                'stok_ditahan' => 0,
+                'stok_minimum' => $item['stok_minimum'],
+            ]);
+            $bahanByName[$item['nama']] = $bahan;
+        }
 
-        $karamel = Bahan::query()->create([
-            'nama' => 'Sirup karamel',
-            'satuan' => 'ml',
-            'stok_fisik' => 1200,
-            'stok_ditahan' => 0,
-            'stok_minimum' => 300,
-        ]);
+        // 4. Official Hidji Menus & BOM Recipes
+        $menuByName = [];
+        foreach ($masterData['menus'] as $item) {
+            $ingredientSummary = collect($item['resep'])
+                ->pluck(0)
+                ->reject(fn (string $n) => in_array($n, ['Cup Reguler', 'Cup Large', 'Tutup cup', 'Sedotan', 'Es batu', 'Air galon'], true))
+                ->take(3)
+                ->implode(', ');
 
-        $cokelat = Bahan::query()->create([
-            'nama' => 'Cokelat bubuk',
-            'satuan' => 'gram',
-            'stok_fisik' => 300,
-            'stok_ditahan' => 0,
-            'stok_minimum' => 500,
-        ]);
+            $menu = Menu::query()->create([
+                'nama' => $item['nama'],
+                'kategori' => $item['kategori'],
+                'harga' => $item['harga'],
+                'deskripsi' => $ingredientSummary !== ''
+                    ? "{$item['kategori']} — Racikan {$ingredientSummary}"
+                    : "{$item['kategori']} — {$item['nama']}",
+                'is_active' => true,
+            ]);
 
-        $matcha = Bahan::query()->create([
-            'nama' => 'Bubuk matcha',
-            'satuan' => 'gram',
-            'stok_fisik' => 0,
-            'stok_ditahan' => 0,
-            'stok_minimum' => 200,
-        ]);
+            foreach ($item['resep'] as [$bahanNama, $takaran]) {
+                $bahan = $bahanByName[$bahanNama] ?? null;
+                if ($bahan) {
+                    MenuBahan::query()->create([
+                        'menu_id' => $menu->id,
+                        'bahan_id' => $bahan->id,
+                        'takaran' => $takaran,
+                    ]);
+                }
+            }
 
-        $adonan = Bahan::query()->create([
-            'nama' => 'Adonan cookies',
-            'satuan' => 'gram',
-            'stok_fisik' => 1600,
-            'stok_ditahan' => 0,
-            'stok_minimum' => 300,
-        ]);
+            $menuByName[$item['nama']] = $menu;
+        }
 
-        // 4. Menus & Recipes
-        $kopiSusu = Menu::query()->create([
-            'nama' => 'Kopi Susu Hidji',
-            'kategori' => 'Kopi',
-            'harga' => 18000,
-            'deskripsi' => 'Espresso dengan susu dan gula aren',
-            'is_active' => true,
-        ]);
-        MenuBahan::query()->create(['menu_id' => $kopiSusu->id, 'bahan_id' => $arabika->id, 'takaran' => 18]);
-        MenuBahan::query()->create(['menu_id' => $kopiSusu->id, 'bahan_id' => $susu->id, 'takaran' => 120]);
+        $icedHidji = $menuByName['Iced Hidji (Reguler)'];
+        $butterscotch = $menuByName['Butterscotch Seasalt Cream (Reguler)'];
+        $caramelMacchiato = $menuByName['Caramel Macchiato (Reguler)'];
+        $chocolate = $menuByName['Chocolate (Reguler)'];
+        $americanoHot = $menuByName['Americano Hot'];
+        $arenLatte = $menuByName['Aren Latte (Reguler)'];
 
-        $americano = Menu::query()->create([
-            'nama' => 'Americano',
-            'kategori' => 'Kopi',
-            'harga' => 15000,
-            'deskripsi' => 'Espresso dengan air panas',
-            'is_active' => true,
-        ]);
-        MenuBahan::query()->create(['menu_id' => $americano->id, 'bahan_id' => $arabika->id, 'takaran' => 18]);
-
-        $caramelLatte = Menu::query()->create([
-            'nama' => 'Caramel Latte',
-            'kategori' => 'Kopi',
-            'harga' => 24000,
-            'deskripsi' => 'Espresso, susu, dan sirup karamel',
-            'is_active' => true,
-        ]);
-        MenuBahan::query()->create(['menu_id' => $caramelLatte->id, 'bahan_id' => $arabika->id, 'takaran' => 18]);
-        MenuBahan::query()->create(['menu_id' => $caramelLatte->id, 'bahan_id' => $susu->id, 'takaran' => 120]);
-        MenuBahan::query()->create(['menu_id' => $caramelLatte->id, 'bahan_id' => $karamel->id, 'takaran' => 20]);
-
-        $esCokelat = Menu::query()->create([
-            'nama' => 'Es Cokelat',
-            'kategori' => 'Non-Kopi',
-            'harga' => 20000,
-            'deskripsi' => 'Cokelat dingin dengan susu',
-            'is_active' => true,
-        ]);
-        MenuBahan::query()->create(['menu_id' => $esCokelat->id, 'bahan_id' => $cokelat->id, 'takaran' => 30]);
-        MenuBahan::query()->create(['menu_id' => $esCokelat->id, 'bahan_id' => $susu->id, 'takaran' => 150]);
-
-        $matchaLatte = Menu::query()->create([
-            'nama' => 'Matcha Latte',
-            'kategori' => 'Non-Kopi',
-            'harga' => 22000,
-            'deskripsi' => 'Matcha dengan susu segar',
-            'is_active' => true,
-        ]);
-        MenuBahan::query()->create(['menu_id' => $matchaLatte->id, 'bahan_id' => $matcha->id, 'takaran' => 15]);
-        MenuBahan::query()->create(['menu_id' => $matchaLatte->id, 'bahan_id' => $susu->id, 'takaran' => 150]);
-
-        $cookies = Menu::query()->create([
-            'nama' => 'Cookies Cokelat',
-            'kategori' => 'Makanan',
-            'harga' => 15000,
-            'deskripsi' => 'Cookies dengan selai cokelat dan almond',
-            'is_active' => true,
-        ]);
-        MenuBahan::query()->create(['menu_id' => $cookies->id, 'bahan_id' => $adonan->id, 'takaran' => 80]);
-        MenuBahan::query()->create(['menu_id' => $cookies->id, 'bahan_id' => $cokelat->id, 'takaran' => 15]);
-
-        // 5. Historical Completed Orders Across Last 7 Days (for Dashboard Charts & Top 5)
+        // 5. Historical Completed Orders Across Last 7 Days
         $historicalSpec = [
-            ['days_ago' => 6, 'user' => $rina, 'slot' => '10:00', 'items' => [[$kopiSusu, 2], [$cookies, 1]]],
-            ['days_ago' => 5, 'user' => $dimas, 'slot' => '11:15', 'items' => [[$caramelLatte, 2], [$americano, 1]]],
-            ['days_ago' => 4, 'user' => $nadia, 'slot' => '13:30', 'items' => [[$esCokelat, 2], [$kopiSusu, 2]]],
-            ['days_ago' => 3, 'user' => $rina, 'slot' => '09:45', 'items' => [[$kopiSusu, 3], [$cookies, 2]]],
-            ['days_ago' => 2, 'user' => $dimas, 'slot' => '14:00', 'items' => [[$americano, 2], [$caramelLatte, 1], [$esCokelat, 1]]],
-            ['days_ago' => 1, 'user' => $nadia, 'slot' => '15:15', 'items' => [[$kopiSusu, 3], [$caramelLatte, 2], [$cookies, 2]]],
+            ['days_ago' => 6, 'user' => $rina, 'slot' => '10:00', 'items' => [[$icedHidji, 2], [$arenLatte, 1]]],
+            ['days_ago' => 5, 'user' => $dimas, 'slot' => '11:15', 'items' => [[$caramelMacchiato, 2], [$americanoHot, 1]]],
+            ['days_ago' => 4, 'user' => $nadia, 'slot' => '13:30', 'items' => [[$chocolate, 2], [$icedHidji, 2]]],
+            ['days_ago' => 3, 'user' => $rina, 'slot' => '09:45', 'items' => [[$butterscotch, 2], [$arenLatte, 2]]],
+            ['days_ago' => 2, 'user' => $dimas, 'slot' => '14:00', 'items' => [[$americanoHot, 2], [$caramelMacchiato, 1], [$chocolate, 1]]],
+            ['days_ago' => 1, 'user' => $nadia, 'slot' => '15:15', 'items' => [[$icedHidji, 3], [$butterscotch, 1], [$arenLatte, 2]]],
         ];
 
         foreach ($historicalSpec as $idx => $spec) {
@@ -235,7 +187,7 @@ class DatabaseSeeder extends Seeder
             }
         }
 
-        // 6. Active Orders for Today (Staff Queue + Pending Verification)
+        // 6. Active Orders for Today
         $todayStr = now()->toDateString();
         $todayCodePrefix = 'HJD-'.now()->format('Ymd');
 
@@ -246,26 +198,26 @@ class DatabaseSeeder extends Seeder
             'tanggal_ambil' => $todayStr,
             'slot_waktu' => '10:30',
             'catatan_pesanan' => 'Tolong disiapkan tepat waktu ya kak.',
-            'total_harga' => $kopiSusu->harga * 2 + $cookies->harga,
+            'total_harga' => $icedHidji->harga * 2 + $arenLatte->harga,
             'status' => Pesanan::STATUS_DIBAYAR,
             'paid_at' => now()->subMinutes(10),
         ]);
         DetailPesanan::query()->create([
             'pesanan_id' => $ord1->id,
-            'menu_id' => $kopiSusu->id,
-            'nama_menu_snapshot' => $kopiSusu->nama,
+            'menu_id' => $icedHidji->id,
+            'nama_menu_snapshot' => $icedHidji->nama,
             'jumlah' => 2,
-            'harga_satuan' => $kopiSusu->harga,
-            'subtotal' => $kopiSusu->harga * 2,
+            'harga_satuan' => $icedHidji->harga,
+            'subtotal' => $icedHidji->harga * 2,
             'catatan_item' => 'Less sugar, es sedang',
         ]);
         DetailPesanan::query()->create([
             'pesanan_id' => $ord1->id,
-            'menu_id' => $cookies->id,
-            'nama_menu_snapshot' => $cookies->nama,
+            'menu_id' => $arenLatte->id,
+            'nama_menu_snapshot' => $arenLatte->nama,
             'jumlah' => 1,
-            'harga_satuan' => $cookies->harga,
-            'subtotal' => $cookies->harga,
+            'harga_satuan' => $arenLatte->harga,
+            'subtotal' => $arenLatte->harga,
         ]);
 
         // Active 2: diproses
@@ -274,7 +226,7 @@ class DatabaseSeeder extends Seeder
             'user_id' => $dimas->id,
             'tanggal_ambil' => $todayStr,
             'slot_waktu' => '10:45',
-            'total_harga' => $caramelLatte->harga,
+            'total_harga' => $caramelMacchiato->harga,
             'status' => Pesanan::STATUS_DIPROSES,
             'paid_at' => now()->subMinutes(18),
             'diproses_at' => now()->subMinutes(5),
@@ -282,11 +234,11 @@ class DatabaseSeeder extends Seeder
         ]);
         DetailPesanan::query()->create([
             'pesanan_id' => $ord2->id,
-            'menu_id' => $caramelLatte->id,
-            'nama_menu_snapshot' => $caramelLatte->nama,
+            'menu_id' => $caramelMacchiato->id,
+            'nama_menu_snapshot' => $caramelMacchiato->nama,
             'jumlah' => 1,
-            'harga_satuan' => $caramelLatte->harga,
-            'subtotal' => $caramelLatte->harga,
+            'harga_satuan' => $caramelMacchiato->harga,
+            'subtotal' => $caramelMacchiato->harga,
             'catatan_item' => 'Tanpa es',
         ]);
 
@@ -296,7 +248,7 @@ class DatabaseSeeder extends Seeder
             'user_id' => $nadia->id,
             'tanggal_ambil' => $todayStr,
             'slot_waktu' => '10:15',
-            'total_harga' => $esCokelat->harga,
+            'total_harga' => $chocolate->harga,
             'status' => Pesanan::STATUS_SIAP_AMBIL,
             'paid_at' => now()->subMinutes(25),
             'diproses_at' => now()->subMinutes(15),
@@ -305,30 +257,33 @@ class DatabaseSeeder extends Seeder
         ]);
         DetailPesanan::query()->create([
             'pesanan_id' => $ord3->id,
-            'menu_id' => $esCokelat->id,
-            'nama_menu_snapshot' => $esCokelat->nama,
+            'menu_id' => $chocolate->id,
+            'nama_menu_snapshot' => $chocolate->nama,
             'jumlah' => 1,
-            'harga_satuan' => $esCokelat->harga,
-            'subtotal' => $esCokelat->harga,
+            'harga_satuan' => $chocolate->harga,
+            'subtotal' => $chocolate->harga,
         ]);
 
-        // Active 4: menunggu_bayar (holds 18g Biji kopi arabika)
+        // Active 4: menunggu_bayar (holds ingredients for 1 Americano Hot)
         $ord4 = Pesanan::query()->create([
             'kode_pesanan' => "{$todayCodePrefix}-004",
             'user_id' => $rina->id,
             'tanggal_ambil' => $todayStr,
             'slot_waktu' => '11:00',
-            'total_harga' => $americano->harga,
+            'total_harga' => $americanoHot->harga,
             'status' => Pesanan::STATUS_MENUNGGU_BAYAR,
             'expired_at' => now()->addMinutes(14),
         ]);
         DetailPesanan::query()->create([
             'pesanan_id' => $ord4->id,
-            'menu_id' => $americano->id,
-            'nama_menu_snapshot' => $americano->nama,
+            'menu_id' => $americanoHot->id,
+            'nama_menu_snapshot' => $americanoHot->nama,
             'jumlah' => 1,
-            'harga_satuan' => $americano->harga,
-            'subtotal' => $americano->harga,
+            'harga_satuan' => $americanoHot->harga,
+            'subtotal' => $americanoHot->harga,
+        ]);
+        app(StockService::class)->holdStockForItems([
+            ['menu' => $americanoHot, 'jumlah' => 1],
         ]);
 
         // Cancelled sample for history filter
@@ -337,70 +292,75 @@ class DatabaseSeeder extends Seeder
             'user_id' => $rina->id,
             'tanggal_ambil' => $todayStr,
             'slot_waktu' => '09:30',
-            'total_harga' => $kopiSusu->harga,
+            'total_harga' => $icedHidji->harga,
             'status' => Pesanan::STATUS_DIBATALKAN,
             'expired_at' => now()->subHours(2),
         ]);
         DetailPesanan::query()->create([
             'pesanan_id' => $ord5->id,
-            'menu_id' => $kopiSusu->id,
-            'nama_menu_snapshot' => $kopiSusu->nama,
+            'menu_id' => $icedHidji->id,
+            'nama_menu_snapshot' => $icedHidji->nama,
             'jumlah' => 1,
-            'harga_satuan' => $kopiSusu->harga,
-            'subtotal' => $kopiSusu->harga,
+            'harga_satuan' => $icedHidji->harga,
+            'subtotal' => $icedHidji->harga,
         ]);
 
-        // 7. Five Stock History Records (riwayat_stoks)
+        // 7. Initial Stock History Records (riwayat_stoks)
+        $bijiKopi = $bahanByName['Biji kopi'];
+        $susuUht = $bahanByName['Susu UHT'];
+        $sirupCaramel = $bahanByName['Sirup caramel'];
+        $bubukCoklat = $bahanByName['Bubuk coklat'];
+
         RiwayatStok::query()->create([
-            'bahan_id' => $arabika->id,
+            'bahan_id' => $bijiKopi->id,
             'jenis' => 'masuk',
-            'jumlah' => 3000,
-            'stok_sebelum' => 2100,
-            'stok_sesudah' => 5100,
+            'jumlah' => 1000,
+            'stok_sebelum' => 236,
+            'stok_sesudah' => 1236,
             'alasan' => 'Pengiriman rutin roastery pagi',
             'user_id' => $sari->id,
             'created_at' => now()->subDays(2),
         ]);
 
         RiwayatStok::query()->create([
-            'bahan_id' => $susu->id,
+            'bahan_id' => $susuUht->id,
             'jenis' => 'masuk',
-            'jumlah' => 5000,
-            'stok_sebelum' => 3500,
-            'stok_sesudah' => 8500,
+            'jumlah' => 3000,
+            'stok_sebelum' => 2000,
+            'stok_sesudah' => 5000,
             'alasan' => 'Restock susu UHT mingguan',
             'user_id' => $bagas->id,
             'created_at' => now()->subDays(1),
         ]);
 
         RiwayatStok::query()->create([
-            'bahan_id' => $arabika->id,
+            'bahan_id' => $bijiKopi->id,
             'jenis' => 'keluar',
             'jumlah' => 36,
-            'stok_sebelum' => 5064,
-            'stok_sesudah' => 5028,
+            'stok_sebelum' => 1236,
+            'stok_sesudah' => 1200,
             'alasan' => "Pesanan {$ord1->kode_pesanan}",
             'user_id' => $rina->id,
             'created_at' => now()->subMinutes(10),
         ]);
 
         RiwayatStok::query()->create([
-            'bahan_id' => $karamel->id,
+            'bahan_id' => $sirupCaramel->id,
             'jenis' => 'keluar',
             'jumlah' => 20,
-            'stok_sebelum' => 1220,
-            'stok_sesudah' => 1200,
+            'stok_sebelum' => 170,
+            'stok_sesudah' => 150,
             'alasan' => "Pesanan {$ord2->kode_pesanan}",
             'user_id' => $dimas->id,
             'created_at' => now()->subMinutes(18),
         ]);
 
         RiwayatStok::query()->create([
-            'bahan_id' => $cokelat->id,
+            'bahan_id' => $bubukCoklat->id,
             'jenis' => 'keluar',
             'jumlah' => 30,
-            'stok_sebelum' => 330,
-            'stok_sesudah' => 300,
+            'stok_sebelum' => 363.33,
+            'stok_sesudah' => 333.33,
             'alasan' => "Pesanan {$ord3->kode_pesanan}",
             'user_id' => $nadia->id,
             'created_at' => now()->subMinutes(25),

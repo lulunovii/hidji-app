@@ -20,9 +20,9 @@ class RiwayatStok extends Model
     protected function casts(): array
     {
         return [
-            'jumlah' => 'integer',
-            'stok_sebelum' => 'integer',
-            'stok_sesudah' => 'integer',
+            'jumlah' => 'float',
+            'stok_sebelum' => 'float',
+            'stok_sesudah' => 'float',
         ];
     }
 

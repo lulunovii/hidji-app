@@ -92,7 +92,14 @@
                                     @endif
                                 </td>
                                 <td class="px-4 py-3.5 text-right font-bold">
-                                    {{ $row->jenis === 'masuk' ? '+' : '-' }}{{ number_format($row->jumlah, 0, ',', '.') }} {{ $row->bahan?->satuan }}
+                                    @if ($row->jenis === 'masuk')
+                                        +{{ number_format($row->jumlah, 0, ',', '.') }}
+                                    @elseif ($row->jenis === 'koreksi')
+                                        {{ $row->jumlah >= 0 ? '+' : '' }}{{ number_format($row->jumlah, 0, ',', '.') }}
+                                    @else
+                                        -{{ number_format($row->jumlah, 0, ',', '.') }}
+                                    @endif
+                                    {{ $row->bahan?->satuan }}
                                 </td>
                                 <td class="px-4 py-3.5 text-right tabular-nums text-xs">
                                     {{ number_format($row->stok_sebelum, 0, ',', '.') }} &rarr; <strong>{{ number_format($row->stok_sesudah, 0, ',', '.') }}</strong>

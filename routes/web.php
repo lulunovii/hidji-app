@@ -4,6 +4,7 @@ use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\MenuController as AdminMenuController;
 use App\Http\Controllers\Admin\ReportController;
 use App\Http\Controllers\Admin\SettingsController;
+use App\Http\Controllers\Admin\StockManagementController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\Customer\CartController;
 use App\Http\Controllers\Customer\HomeController;
@@ -68,6 +69,17 @@ Route::prefix('admin')
     ->middleware(['auth', 'role:admin'])
     ->group(function () {
         Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
+
+        // Manajemen Stok (Operasional & Data)
+        Route::get('/stok', [StockManagementController::class, 'stok'])->name('stok.index');
+        Route::post('/restock', [StockManagementController::class, 'storeRestock'])->name('restock.store');
+
+        Route::get('/master-bahan', [StockManagementController::class, 'masterBahan'])->name('master-bahan.index');
+        Route::post('/master-bahan', [StockManagementController::class, 'storeBahan'])->name('master-bahan.store');
+        Route::put('/master-bahan/{bahan}', [StockManagementController::class, 'updateBahan'])->name('master-bahan.update');
+        Route::delete('/master-bahan/{bahan}', [StockManagementController::class, 'destroyBahan'])->name('master-bahan.destroy');
+
+        Route::get('/mutasi', [StockManagementController::class, 'mutasi'])->name('mutasi.index');
 
         Route::get('/menu', [AdminMenuController::class, 'index'])->name('menu.index');
         Route::get('/menu/create', [AdminMenuController::class, 'create'])->name('menu.create');
