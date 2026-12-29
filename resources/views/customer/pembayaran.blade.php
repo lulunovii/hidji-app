@@ -1,6 +1,6 @@
 @extends('layouts.customer')
 
-@section('title', 'Pembayaran QR — ' . $pesanan->kode_pesanan)
+@section('title', 'Pembayaran — ' . $pesanan->kode_pesanan)
 
 @section('content')
     @php
@@ -15,9 +15,7 @@
             x-data="{
                 seconds: {{ $secondsRemaining }},
                 init() {
-                    setInterval(() => {
-                        if (this.seconds > 0) this.seconds--;
-                    }, 1000);
+                    setInterval(() => { if (this.seconds > 0) this.seconds--; }, 1000);
                 },
                 formatted() {
                     const m = Math.floor(this.seconds / 60).toString().padStart(2, '0');
@@ -39,7 +37,7 @@
                         Pesanan Kedaluwarsa / Dibatalkan
                     </span>
                 @else
-                    <div class="rounded-2xl border border-[#FAEDCD] bg-[#FAEDCD] px-4 py-2.5 text-right">
+                    <div class="rounded-2xl bg-[#FAEDCD] px-4 py-2.5 text-right">
                         <span class="block text-[11px] font-semibold text-[#916000]">Sisa Waktu Pembayaran</span>
                         <span class="text-lg font-bold tabular-nums text-[#916000]" x-text="formatted()"></span>
                     </div>
@@ -55,67 +53,28 @@
                     </a>
                 </div>
             @else
-                <div class="mt-8 grid gap-8 md:grid-cols-2 md:items-center">
-                    {{-- Crisp QR SVG Box --}}
-                    <div class="flex flex-col items-center justify-center rounded-3xl border border-[#E8DECC] bg-[#F8F2E7] p-6">
-                        <span class="mb-3 rounded-full bg-white px-3 py-1 text-xs font-bold text-[#3F2616] shadow-sm">QRIS GERAI HIDJI UGM</span>
-                        <div class="rounded-2xl bg-white p-4 shadow-sm">
-                            <svg class="h-48 w-48" viewBox="0 0 100 100" fill="none">
-                                <rect width="100" height="100" fill="#FFFFFF" />
-                                <rect x="6" y="6" width="24" height="24" rx="2" stroke="#3F2616" stroke-width="4" />
-                                <rect x="13" y="13" width="10" height="10" fill="#2E4A34" />
-                                <rect x="70" y="6" width="24" height="24" rx="2" stroke="#3F2616" stroke-width="4" />
-                                <rect x="77" y="13" width="10" height="10" fill="#2E4A34" />
-                                <rect x="6" y="70" width="24" height="24" rx="2" stroke="#3F2616" stroke-width="4" />
-                                <rect x="13" y="77" width="10" height="10" fill="#2E4A34" />
-                                <rect x="38" y="8" width="6" height="6" fill="#3F2616" />
-                                <rect x="50" y="8" width="6" height="6" fill="#3F2616" />
-                                <rect x="38" y="20" width="12" height="6" fill="#3F2616" />
-                                <rect x="56" y="20" width="6" height="12" fill="#3F2616" />
-                                <rect x="8" y="38" width="6" height="12" fill="#3F2616" />
-                                <rect x="20" y="38" width="10" height="6" fill="#3F2616" />
-                                <rect x="38" y="38" width="24" height="24" rx="4" fill="#2E4A34" />
-                                <path d="M46 53 C46 47 52 45 54 43 C55 46 54 53 46 53 Z" fill="#E3EBDA" />
-                                <rect x="68" y="38" width="8" height="6" fill="#3F2616" />
-                                <rect x="82" y="38" width="12" height="6" fill="#3F2616" />
-                                <rect x="68" y="50" width="14" height="6" fill="#3F2616" />
-                                <rect x="88" y="50" width="6" height="12" fill="#3F2616" />
-                                <rect x="38" y="70" width="10" height="6" fill="#3F2616" />
-                                <rect x="54" y="70" width="6" height="14" fill="#3F2616" />
-                                <rect x="68" y="68" width="12" height="6" fill="#3F2616" />
-                                <rect x="86" y="70" width="8" height="8" fill="#3F2616" />
-                                <rect x="38" y="84" width="10" height="10" fill="#3F2616" />
-                                <rect x="68" y="82" width="14" height="12" fill="#3F2616" />
-                                <rect x="86" y="86" width="8" height="8" fill="#3F2616" />
-                            </svg>
-                        </div>
-                        <p class="mt-3 text-center text-xs text-[#85766A]">Scan QR menggunakan e-wallet atau mobile banking Anda.</p>
+                <div class="mx-auto mt-8 max-w-md space-y-5">
+                    <div class="rounded-2xl border border-[#B4C9A8] bg-[#E3EBDA] p-5 text-center">
+                        <span class="text-xs font-semibold uppercase tracking-wider text-[#2E4A34]">Total yang Harus Dibayar</span>
+                        <p class="mt-1 text-3xl font-bold text-[#3F2616]">Rp {{ number_format($pesanan->total_harga, 0, ',', '.') }}</p>
                     </div>
 
-                    {{-- Amount & QR Confirmation Form --}}
-                    <div class="space-y-5">
-                        <div class="rounded-2xl border border-[#B4C9A8] bg-[#E3EBDA] p-5">
-                            <span class="text-xs font-semibold uppercase tracking-wider text-[#2E4A34]">Total yang Harus Dibayar</span>
-                            <p class="mt-1 text-3xl font-bold text-[#3F2616]">Rp {{ number_format($pesanan->total_harga, 0, ',', '.') }}</p>
-                        </div>
-
-                        <div class="rounded-2xl border border-[#E8DECC] bg-[#F8F2E7]/60 p-4 text-xs leading-relaxed text-[#85766A]">
-                            <p class="font-semibold text-[#3F2616]">Langkah Pembayaran QR:</p>
-                            <ol class="mt-1.5 list-decimal space-y-1 pl-4">
-                                <li>Buka aplikasi e-wallet atau mobile banking Anda.</li>
-                                <li>Pindai kode QR di samping dan pastikan nominal sesuai.</li>
-                                <li>Klik tombol <strong>Konfirmasi Pembayaran</strong> di bawah setelah pembayaran berhasil.</li>
-                            </ol>
-                        </div>
-
-                        <form action="{{ route('pembayaran.confirm', $pesanan->kode_pesanan) }}" method="POST">
-                            @csrf
-                            <button type="submit" class="w-full rounded-full bg-[#2E4A34] py-3.5 text-sm font-semibold text-white shadow-sm transition hover:bg-[#243B29]">
-                                Konfirmasi Pembayaran
-                            </button>
-                        </form>
-                    </div>
+                    <button type="button" id="pay-button" class="w-full rounded-full bg-[#2E4A34] py-3.5 text-sm font-semibold text-white shadow-sm transition hover:bg-[#243B29]">
+                        Bayar Sekarang
+                    </button>
                 </div>
+
+                <script src="https://app.sandbox.midtrans.com/snap/snap.js"
+                        data-client-key="{{ config('midtrans.client_key') }}"></script>
+                <script>
+                    document.getElementById('pay-button').onclick = () => {
+                        window.snap.pay(@js($token), {
+                            onSuccess: () => location.href = @js(route('pesanan.status', $pesanan->kode_pesanan)),
+                            onPending: () => alert('Menunggu pembayaran'),
+                            onError: () => alert('Pembayaran gagal'),
+                        });
+                    };
+                </script>
             @endif
         </div>
     </div>

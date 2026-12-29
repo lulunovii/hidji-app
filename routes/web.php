@@ -6,6 +6,7 @@ use App\Http\Controllers\Admin\ReportController;
 use App\Http\Controllers\Admin\SettingsController;
 use App\Http\Controllers\Admin\StockManagementController;
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\PaymentController;
 use App\Http\Controllers\Customer\CartController;
 use App\Http\Controllers\Customer\HomeController;
 use App\Http\Controllers\Customer\OrderController;
@@ -24,6 +25,10 @@ Route::get('/register', [AuthController::class, 'showRegister'])->name('register
 Route::post('/register', [AuthController::class, 'register'])->name('register.submit');
 Route::post('/logout', [AuthController::class, 'logout'])->middleware('auth')->name('logout');
 
+// Notifikasi dari Midtrans (tanpa auth)
+Route::post('/midtrans/notification', [PaymentController::class, 'notification'])
+    ->name('midtrans.notification');
+
 // Authenticated Customer Cart, Order & Payment Flows
 Route::middleware('auth')->group(function () {
     Route::get('/keranjang', [CartController::class, 'index'])->name('cart.index');
@@ -37,7 +42,6 @@ Route::middleware('auth')->group(function () {
     Route::post('/checkout', [OrderController::class, 'store'])->name('checkout.store');
 
     Route::get('/pembayaran/{kode}', [OrderController::class, 'payment'])->name('pembayaran.show');
-    Route::post('/pembayaran/{kode}/konfirmasi', [OrderController::class, 'confirmPayment'])->name('pembayaran.confirm');
     Route::get('/pembayaran/{kode}/konfirmasi', [OrderController::class, 'confirmation'])->name('pembayaran.konfirmasi');
 
     Route::get('/pesanan/{kode}', [OrderController::class, 'status'])->name('pesanan.status');

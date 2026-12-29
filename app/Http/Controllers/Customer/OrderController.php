@@ -11,6 +11,7 @@ use App\Services\StockService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Log;
 use Illuminate\View\View;
 use RuntimeException;
 
@@ -89,7 +90,7 @@ class OrderController extends Controller
 
         return redirect()
             ->route('pembayaran.show', $pesanan->kode_pesanan)
-            ->with('success', "Pesanan {$pesanan->kode_pesanan} dibuat. Selesaikan pembayaran QR sebelum waktu habis.");
+            ->with('success', "Pesanan {$pesanan->kode_pesanan} dibuat. Selesaikan pembayaran sebelum waktu habis.");
     }
 
     public function payment(string $kode, StockService $stockService): View|RedirectResponse
@@ -107,22 +108,21 @@ class OrderController extends Controller
             return redirect()->route('pembayaran.konfirmasi', $pesanan->kode_pesanan);
         }
 
-        return view('customer.pembayaran', compact('pesanan'));
-    }
+        $token = null;
 
-    public function confirmPayment(string $kode, OrderService $orderService): RedirectResponse
-    {
-        $pesanan = $this->findAuthorizedOrder($kode);
+        if ($pesanan->status !== Pesanan::STATUS_DIBATALKAN) {
+            try {
+                $token = $this->snapToken($pesanan);
+            } catch (\Exception $e) {
+                Log::error('Midtrans: '.$e->getMessage());
 
-        try {
-            $orderService->confirmPayment($pesanan, null, Auth::id());
-        } catch (RuntimeException $e) {
-            return back()->with('error', $e->getMessage());
+                return redirect()
+                    ->route('pesanan.status', $pesanan->kode_pesanan)
+                    ->with('error', 'Pembayaran belum bisa dimuat. Coba lagi.');
+            }
         }
 
-        return redirect()
-            ->route('pembayaran.konfirmasi', $pesanan->kode_pesanan)
-            ->with('success', 'Pembayaran berhasil dikonfirmasi!');
+        return view('customer.pembayaran', compact('pesanan', 'token'));
     }
 
     public function confirmation(string $kode): View
@@ -202,6 +202,32 @@ class OrderController extends Controller
         $pesanans = $query->get();
 
         return view('customer.riwayat', compact('pesanans', 'filter', 'tanggal'));
+    }
+
+    private function snapToken(Pesanan $pesanan): string
+    {
+        if ($pesanan->snap_token) {
+            return $pesanan->snap_token;
+        }
+
+        \Midtrans\Config::$serverKey = config('midtrans.server_key');
+        \Midtrans\Config::$isProduction = config('midtrans.is_production');
+
+        $sisaMenit = $pesanan->expired_at
+            ? max(1, (int) ceil(now()->diffInSeconds($pesanan->expired_at, false) / 60))
+            : 15;
+
+        $token = \Midtrans\Snap::getSnapToken([
+            'transaction_details' => [
+                'order_id' => $pesanan->kode_pesanan,
+                'gross_amount' => (int) $pesanan->total_harga,
+            ],
+            'expiry' => ['unit' => 'minute', 'duration' => $sisaMenit],
+        ]);
+
+        $pesanan->forceFill(['snap_token' => $token])->save();
+
+        return $token;
     }
 
     private function findAuthorizedOrder(string $kode): Pesanan
