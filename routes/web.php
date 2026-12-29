@@ -9,6 +9,7 @@ use App\Http\Controllers\AuthController;
 use App\Http\Controllers\Customer\CartController;
 use App\Http\Controllers\Customer\HomeController;
 use App\Http\Controllers\Customer\OrderController;
+use App\Http\Controllers\MidtransWebhookController;
 use App\Http\Controllers\Staff\QueueController;
 use App\Http\Controllers\Staff\StockController;
 use Illuminate\Support\Facades\Route;
@@ -24,6 +25,9 @@ Route::get('/register', [AuthController::class, 'showRegister'])->name('register
 Route::post('/register', [AuthController::class, 'register'])->name('register.submit');
 Route::post('/logout', [AuthController::class, 'logout'])->middleware('auth')->name('logout');
 
+// Midtrans Sandbox/Production Payment Webhook (CSRF excluded in bootstrap/app.php)
+Route::post('/midtrans/notification', [MidtransWebhookController::class, 'handle'])->name('midtrans.notification');
+
 // Authenticated Customer Cart, Order & Payment Flows
 Route::middleware('auth')->group(function () {
     Route::get('/keranjang', [CartController::class, 'index'])->name('cart.index');
@@ -37,6 +41,8 @@ Route::middleware('auth')->group(function () {
     Route::post('/checkout', [OrderController::class, 'store'])->name('checkout.store');
 
     Route::get('/pembayaran/{kode}', [OrderController::class, 'payment'])->name('pembayaran.show');
+    Route::post('/pembayaran/{kode}/cek-status', [OrderController::class, 'checkMidtransStatus'])->name('pembayaran.cekStatus');
+    Route::get('/pembayaran/{kode}/status-json', [OrderController::class, 'paymentStatusJson'])->name('pembayaran.statusJson');
     Route::post('/pembayaran/{kode}/konfirmasi', [OrderController::class, 'confirmPayment'])->name('pembayaran.confirm');
     Route::get('/pembayaran/{kode}/konfirmasi', [OrderController::class, 'confirmation'])->name('pembayaran.konfirmasi');
 

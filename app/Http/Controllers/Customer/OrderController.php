@@ -6,11 +6,14 @@ use App\Http\Controllers\Controller;
 use App\Models\Menu;
 use App\Models\Pengaturan;
 use App\Models\Pesanan;
+use App\Services\MidtransService;
 use App\Services\OrderService;
 use App\Services\StockService;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 use RuntimeException;
 
@@ -92,7 +95,7 @@ class OrderController extends Controller
             ->with('success', "Pesanan {$pesanan->kode_pesanan} dibuat. Selesaikan pembayaran QR sebelum waktu habis.");
     }
 
-    public function payment(string $kode, StockService $stockService): View|RedirectResponse
+    public function payment(string $kode, StockService $stockService, MidtransService $midtransService): View|RedirectResponse
     {
         $stockService->releaseExpiredOrders();
 
@@ -107,7 +110,120 @@ class OrderController extends Controller
             return redirect()->route('pembayaran.konfirmasi', $pesanan->kode_pesanan);
         }
 
-        return view('customer.pembayaran', compact('pesanan'));
+        $midtransError = null;
+        if ($pesanan->status === Pesanan::STATUS_MENUNGGU_BAYAR && $midtransService->isConfigured() && ! $pesanan->midtrans_qr_url) {
+            try {
+                $midtransService->createQrisTransaction($pesanan);
+                $pesanan->refresh();
+            } catch (RuntimeException $e) {
+                $midtransError = $e->getMessage();
+            }
+        }
+
+        return view('customer.pembayaran', [
+            'pesanan' => $pesanan,
+            'midtransError' => $midtransError,
+            'midtransConfigured' => $midtransService->isConfigured(),
+        ]);
+    }
+
+    public function checkMidtransStatus(
+        string $kode,
+        MidtransService $midtransService,
+        OrderService $orderService,
+        StockService $stockService,
+    ): RedirectResponse {
+        $pesanan = $this->findAuthorizedOrder($kode);
+
+        if (in_array($pesanan->status, [
+            Pesanan::STATUS_DIBAYAR,
+            Pesanan::STATUS_DIPROSES,
+            Pesanan::STATUS_SIAP_AMBIL,
+            Pesanan::STATUS_SELESAI,
+        ], true)) {
+            return redirect()->route('pembayaran.konfirmasi', $pesanan->kode_pesanan);
+        }
+
+        try {
+            $statusData = $midtransService->getTransactionStatus($pesanan->midtrans_order_id ?: $pesanan->kode_pesanan);
+        } catch (RuntimeException $e) {
+            return back()->with('error', $e->getMessage());
+        }
+
+        $transactionStatus = (string) ($statusData['transaction_status'] ?? 'pending');
+        $pesanan->update([
+            'midtrans_transaction_id' => $statusData['transaction_id'] ?? $pesanan->midtrans_transaction_id,
+            'midtrans_status' => $transactionStatus,
+        ]);
+
+        if (in_array($transactionStatus, ['settlement', 'capture'], true)) {
+            $orderService->confirmPayment($pesanan, null, Auth::id());
+
+            return redirect()
+                ->route('pembayaran.konfirmasi', $pesanan->kode_pesanan)
+                ->with('success', 'Pembayaran QRIS Midtrans berhasil terverifikasi!');
+        }
+
+        if (in_array($transactionStatus, ['expire', 'cancel', 'deny'], true)) {
+            DB::transaction(function () use ($pesanan, $stockService): void {
+                $locked = Pesanan::query()
+                    ->whereKey($pesanan->id)
+                    ->lockForUpdate()
+                    ->with('details.menu.menuBahans')
+                    ->first();
+
+                if ($locked && $locked->status === Pesanan::STATUS_MENUNGGU_BAYAR) {
+                    $stockService->releaseHeldStockForOrder($locked);
+                    $locked->update(['status' => Pesanan::STATUS_DIBATALKAN]);
+                }
+            });
+
+            return redirect()
+                ->route('pembayaran.show', $pesanan->kode_pesanan)
+                ->with('error', 'Transaksi QRIS kedaluwarsa atau dibatalkan.');
+        }
+
+        return back()->with('error', 'Pembayaran belum diterima (status Midtrans: '.$transactionStatus.'). Silakan selesaikan pembayaran QRIS.');
+    }
+
+    public function paymentStatusJson(string $kode, MidtransService $midtransService, OrderService $orderService, StockService $stockService): JsonResponse
+    {
+        $pesanan = $this->findAuthorizedOrder($kode);
+
+        if ($pesanan->status === Pesanan::STATUS_MENUNGGU_BAYAR && $midtransService->isConfigured() && $pesanan->midtrans_order_id) {
+            try {
+                $statusData = $midtransService->getTransactionStatus($pesanan->midtrans_order_id);
+                $transactionStatus = (string) ($statusData['transaction_status'] ?? 'pending');
+                $pesanan->update(['midtrans_status' => $transactionStatus]);
+
+                if (in_array($transactionStatus, ['settlement', 'capture'], true)) {
+                    $orderService->confirmPayment($pesanan, null, Auth::id());
+                    $pesanan->refresh();
+                } elseif (in_array($transactionStatus, ['expire', 'cancel', 'deny'], true)) {
+                    DB::transaction(function () use ($pesanan, $stockService): void {
+                        $locked = Pesanan::query()->whereKey($pesanan->id)->lockForUpdate()->with('details.menu.menuBahans')->first();
+                        if ($locked && $locked->status === Pesanan::STATUS_MENUNGGU_BAYAR) {
+                            $stockService->releaseHeldStockForOrder($locked);
+                            $locked->update(['status' => Pesanan::STATUS_DIBATALKAN]);
+                        }
+                    });
+                    $pesanan->refresh();
+                }
+            } catch (RuntimeException) {
+                // Keep polling silently on transient API failures.
+            }
+        }
+
+        return response()->json([
+            'status' => $pesanan->status,
+            'midtrans_status' => $pesanan->midtrans_status,
+            'redirect_url' => in_array($pesanan->status, [
+                Pesanan::STATUS_DIBAYAR,
+                Pesanan::STATUS_DIPROSES,
+                Pesanan::STATUS_SIAP_AMBIL,
+                Pesanan::STATUS_SELESAI,
+            ], true) ? route('pembayaran.konfirmasi', $pesanan->kode_pesanan) : null,
+        ]);
     }
 
     public function confirmPayment(string $kode, OrderService $orderService): RedirectResponse
