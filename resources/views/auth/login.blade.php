@@ -65,7 +65,7 @@
             </button>
 
             <div class="border-t border-[#E8DECC] pt-4">
-                <p class="mb-2.5 text-center text-xs font-medium text-[#85766A]">Isi cepat akun demo (kata sandi: <code class="rounded bg-[#F8F2E7] px-1.5 py-0.5 text-[#3F2616]">password123</code>):</p>
+                <p class="mb-2.5 text-center text-xs font-medium text-[#85766A]"></p>
                 <div class="grid grid-cols-3 gap-2">
                     <button type="button" @click="email = 'rina@mail.com'; password = 'password123'"
                         class="rounded-full border border-[#E8DECC] bg-[#F8F2E7] px-3 py-1.5 text-xs font-semibold text-[#3F2616] transition hover:border-[#6F4528]">

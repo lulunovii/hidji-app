@@ -161,7 +161,7 @@ class OrderController extends Controller
 
             return redirect()
                 ->route('pembayaran.konfirmasi', $pesanan->kode_pesanan)
-                ->with('success', 'Pembayaran QRIS Midtrans berhasil terverifikasi!');
+                ->with('success', 'Pembayaran QRIS berhasil terverifikasi!');
         }
 
         if (in_array($transactionStatus, ['expire', 'cancel', 'deny'], true)) {
@@ -183,7 +183,7 @@ class OrderController extends Controller
                 ->with('error', 'Transaksi QRIS kedaluwarsa atau dibatalkan.');
         }
 
-        return back()->with('error', 'Pembayaran belum diterima (status Midtrans: '.$transactionStatus.'). Silakan selesaikan pembayaran QRIS.');
+        return back()->with('error', 'Pembayaran belum diterima (status: '.$transactionStatus.'). Silakan selesaikan pembayaran QRIS.');
     }
 
     public function paymentStatusJson(string $kode, MidtransService $midtransService, OrderService $orderService, StockService $stockService): JsonResponse

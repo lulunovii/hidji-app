@@ -29,11 +29,11 @@ class MidtransQrisTest extends TestCase
         $pesanan = Pesanan::query()->where('status', Pesanan::STATUS_MENUNGGU_BAYAR)->firstOrFail();
 
         Http::fake([
-            'https://api.sandbox.midtrans.com/v2/charge' => Http::response([
+            'https://api.sandbox.midtrans.com/v2/charge' => fn ($request) => Http::response([
                 'status_code' => '201',
                 'status_message' => 'QRIS transaction is created',
                 'transaction_id' => 'trx-qris-123',
-                'order_id' => $pesanan->kode_pesanan,
+                'order_id' => $request['transaction_details']['order_id'],
                 'gross_amount' => number_format($pesanan->total_harga, 2, '.', ''),
                 'payment_type' => 'qris',
                 'transaction_status' => 'pending',
@@ -52,14 +52,61 @@ class MidtransQrisTest extends TestCase
             ->get("/pembayaran/{$pesanan->kode_pesanan}")
             ->assertStatus(200)
             ->assertSee('https://api.sandbox.midtrans.com/v2/qris/trx-qris-123/qr-code', false)
-            ->assertSee('MIDTRANS SANDBOX')
+            ->assertSee('QRIS GERAI HIDJI UGM')
+            ->assertSee('Salin URL QR')
+            ->assertSee('Salin Kode')
             ->assertSee('Cek Status Pembayaran')
+            ->assertDontSee('MIDTRANS SANDBOX')
+            ->assertDontSee('Simulator Midtrans')
+            ->assertDontSee('Status Midtrans')
             ->assertDontSee('Unggah Bukti Pembayaran');
 
         $pesanan->refresh();
         $this->assertSame('trx-qris-123', $pesanan->midtrans_transaction_id);
         $this->assertSame('pending', $pesanan->midtrans_status);
+        $this->assertStringStartsWith($pesanan->kode_pesanan.'-', $pesanan->midtrans_order_id);
         $this->assertSame('https://api.sandbox.midtrans.com/v2/qris/trx-qris-123/qr-code', $pesanan->midtrans_qr_url);
+    }
+
+    public function test_payment_page_retries_with_new_order_id_on_406_conflict(): void
+    {
+        $pelanggan = User::query()->where('email', 'rina@mail.com')->firstOrFail();
+        $pesanan = Pesanan::query()->where('status', Pesanan::STATUS_MENUNGGU_BAYAR)->firstOrFail();
+
+        Http::fake([
+            'https://api.sandbox.midtrans.com/v2/charge' => Http::sequence()
+                ->push([
+                    'status_code' => '406',
+                    'status_message' => 'The request could not be completed due to a conflict',
+                ], 200)
+                ->push([
+                    'status_code' => '201',
+                    'status_message' => 'QRIS transaction is created',
+                    'transaction_id' => 'trx-qris-retry',
+                    'order_id' => $pesanan->kode_pesanan.'-RETRY1',
+                    'gross_amount' => number_format($pesanan->total_harga, 2, '.', ''),
+                    'payment_type' => 'qris',
+                    'transaction_status' => 'pending',
+                    'qr_string' => '00020101021226',
+                    'actions' => [
+                        [
+                            'name' => 'generate-qr-code',
+                            'method' => 'GET',
+                            'url' => 'https://api.sandbox.midtrans.com/v2/qris/trx-qris-retry/qr-code',
+                        ],
+                    ],
+                ], 201),
+        ]);
+
+        $this->actingAs($pelanggan)
+            ->get("/pembayaran/{$pesanan->kode_pesanan}")
+            ->assertStatus(200)
+            ->assertSee('https://api.sandbox.midtrans.com/v2/qris/trx-qris-retry/qr-code', false);
+
+        $pesanan->refresh();
+        $this->assertSame('trx-qris-retry', $pesanan->midtrans_transaction_id);
+        $this->assertSame($pesanan->kode_pesanan.'-RETRY1', $pesanan->midtrans_order_id);
+        Http::assertSentCount(2);
     }
 
     public function test_check_status_confirms_order_on_settlement(): void

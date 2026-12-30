@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Models\Pesanan;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Str;
 use RuntimeException;
 
 class MidtransService
@@ -34,7 +35,54 @@ class MidtransService
 
         $pesanan->loadMissing(['details', 'user']);
 
-        $orderId = $pesanan->midtrans_order_id ?: $pesanan->kode_pesanan;
+        $existingOrderId = trim((string) $pesanan->midtrans_order_id);
+        $orderId = $existingOrderId !== '' ? $existingOrderId : $this->generateUniqueOrderId($pesanan);
+
+        $data = $this->chargeQris($serverKey, $pesanan, $orderId);
+        $statusCode = (string) ($data['status_code'] ?? '');
+
+        // Retry once with a fresh unique order_id if Midtrans reports a conflict (406),
+        // e.g. when local/serverless SQLite resets and reuses an old kode_pesanan.
+        if ($statusCode === '406') {
+            $orderId = $this->generateUniqueOrderId($pesanan);
+            $data = $this->chargeQris($serverKey, $pesanan, $orderId);
+            $statusCode = (string) ($data['status_code'] ?? '');
+        }
+
+        if (! in_array($statusCode, ['200', '201'], true)) {
+            $message = (string) ($data['status_message'] ?? 'Gagal membuat transaksi QRIS.');
+            throw new RuntimeException("Gagal memuat kode QRIS ({$statusCode}): {$message}");
+        }
+
+        $qrUrl = null;
+        foreach (($data['actions'] ?? []) as $action) {
+            if (($action['name'] ?? '') === 'generate-qr-code' && ! empty($action['url'])) {
+                $qrUrl = (string) $action['url'];
+                break;
+            }
+        }
+
+        $pesanan->update([
+            'midtrans_order_id' => (string) ($data['order_id'] ?? $orderId),
+            'midtrans_transaction_id' => $data['transaction_id'] ?? null,
+            'midtrans_qr_url' => $qrUrl,
+            'midtrans_qr_string' => $data['qr_string'] ?? null,
+            'midtrans_status' => $data['transaction_status'] ?? 'pending',
+        ]);
+
+        return $data;
+    }
+
+    private function generateUniqueOrderId(Pesanan $pesanan): string
+    {
+        return $pesanan->kode_pesanan.'-'.strtoupper(Str::random(6));
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function chargeQris(string $serverKey, Pesanan $pesanan, string $orderId): array
+    {
         $itemDetails = $pesanan->details->map(fn ($detail) => [
             'id' => (string) ($detail->menu_id ?? $detail->id),
             'price' => (int) $detail->harga_satuan,
@@ -68,30 +116,8 @@ class MidtransService
 
         $data = $response->json();
         if (! is_array($data)) {
-            throw new RuntimeException('Respons tidak valid dari Midtrans.');
+            throw new RuntimeException('Respons layanan pembayaran tidak valid. Silakan coba lagi.');
         }
-
-        $statusCode = (string) ($data['status_code'] ?? '');
-        if (! in_array($statusCode, ['200', '201'], true)) {
-            $message = (string) ($data['status_message'] ?? 'Gagal membuat transaksi QRIS di Midtrans.');
-            throw new RuntimeException("Midtrans Error ({$statusCode}): {$message}");
-        }
-
-        $qrUrl = null;
-        foreach (($data['actions'] ?? []) as $action) {
-            if (($action['name'] ?? '') === 'generate-qr-code' && ! empty($action['url'])) {
-                $qrUrl = (string) $action['url'];
-                break;
-            }
-        }
-
-        $pesanan->update([
-            'midtrans_order_id' => (string) ($data['order_id'] ?? $orderId),
-            'midtrans_transaction_id' => $data['transaction_id'] ?? null,
-            'midtrans_qr_url' => $qrUrl,
-            'midtrans_qr_string' => $data['qr_string'] ?? null,
-            'midtrans_status' => $data['transaction_status'] ?? 'pending',
-        ]);
 
         return $data;
     }
@@ -115,12 +141,12 @@ class MidtransService
 
         $data = $response->json();
         if (! is_array($data)) {
-            throw new RuntimeException('Respons status tidak valid dari Midtrans.');
+            throw new RuntimeException('Respons status pembayaran tidak valid.');
         }
 
         $statusCode = (string) ($data['status_code'] ?? '');
         if ($statusCode === '404') {
-            throw new RuntimeException('Transaksi belum ditemukan di Midtrans.');
+            throw new RuntimeException('Transaksi pembayaran belum ditemukan.');
         }
 
         return $data;

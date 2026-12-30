@@ -7,6 +7,7 @@
         $secondsRemaining = $pesanan->expired_at ? max(0, (int) now()->diffInSeconds($pesanan->expired_at, false)) : 900;
         $statusJsonUrl = route('pembayaran.statusJson', $pesanan->kode_pesanan);
         $shouldPoll = $pesanan->status === 'menunggu_bayar' && $pesanan->midtrans_qr_url;
+        $paymentCode = $pesanan->midtrans_order_id ?: $pesanan->kode_pesanan;
     @endphp
 
     <div class="mx-auto max-w-[1440px] px-6 py-10 lg:px-20">
@@ -17,6 +18,8 @@
             x-data="{
                 seconds: {{ $secondsRemaining }},
                 pollTimer: null,
+                copiedQr: false,
+                copiedCode: false,
                 init() {
                     setInterval(() => {
                         if (this.seconds > 0) this.seconds--;
@@ -24,6 +27,25 @@
                     @if ($shouldPoll)
                         this.pollTimer = setInterval(() => this.checkStatus(), 5000);
                     @endif
+                },
+                async copyText(text, type) {
+                    try {
+                        await navigator.clipboard.writeText(text);
+                    } catch (e) {
+                        const input = document.createElement('textarea');
+                        input.value = text;
+                        document.body.appendChild(input);
+                        input.select();
+                        document.execCommand('copy');
+                        document.body.removeChild(input);
+                    }
+                    if (type === 'qr') {
+                        this.copiedQr = true;
+                        setTimeout(() => this.copiedQr = false, 2000);
+                    } else {
+                        this.copiedCode = true;
+                        setTimeout(() => this.copiedCode = false, 2000);
+                    }
                 },
                 async checkStatus() {
                     try {
@@ -77,16 +99,16 @@
             @else
                 @if (! empty($midtransError))
                     <div class="mt-6 rounded-2xl border border-[#FBE0D6] bg-[#FBE0D6]/80 px-5 py-3.5 text-xs text-[#9A3A27]">
-                        <p class="font-bold">Gagal memuat QRIS dari Midtrans Sandbox</p>
+                        <p class="font-bold">Gagal memuat kode QRIS</p>
                         <p class="mt-0.5">{{ $midtransError }}</p>
                     </div>
                 @endif
 
                 <div class="mt-8 grid gap-8 md:grid-cols-2 md:items-center">
-                    {{-- Midtrans QRIS Box --}}
+                    {{-- QRIS Box --}}
                     <div class="flex flex-col items-center justify-center rounded-3xl border border-[#E8DECC] bg-[#F8F2E7] p-6">
                         <span class="mb-3 rounded-full bg-white px-3 py-1 text-xs font-bold text-[#3F2616] shadow-sm">
-                            QRIS {{ $pesanan->midtrans_qr_url ? 'MIDTRANS SANDBOX' : 'GERAI HIDJI UGM' }}
+                            QRIS GERAI HIDJI UGM
                         </span>
                         <div class="rounded-2xl bg-white p-4 shadow-sm">
                             @if ($pesanan->midtrans_qr_url)
@@ -123,19 +145,17 @@
                             @endif
                         </div>
                         <p class="mt-3 text-center text-xs text-[#85766A]">
-                            @if ($pesanan->midtrans_qr_url)
-                                Pindai QRIS atau salin URL gambar QR ke Midtrans Simulator Sandbox.
-                            @else
-                                Scan QR menggunakan e-wallet atau mobile banking Anda.
-                            @endif
+                            Pindai kode QRIS menggunakan aplikasi e-wallet atau mobile banking Anda.
                         </p>
                         @if ($pesanan->midtrans_qr_url)
-                            <div class="mt-2 flex flex-wrap justify-center gap-2 text-[11px]">
-                                <a href="{{ $pesanan->midtrans_qr_url }}" target="_blank" class="rounded-full border border-[#E8DECC] bg-white px-3 py-1 font-semibold text-[#6F4528] hover:border-[#6F4528]">
+                            <div class="mt-3 flex flex-wrap justify-center gap-2 text-[11px]">
+                                <button type="button" @click="copyText(@js($pesanan->midtrans_qr_url), 'qr')"
+                                    class="rounded-full border border-[#B4C9A8] bg-[#E3EBDA] px-3.5 py-1.5 font-semibold text-[#2E4A34] transition hover:bg-[#B4C9A8]/60">
+                                    <span x-text="copiedQr ? 'URL Tersalin!' : 'Salin URL QR'"></span>
+                                </button>
+                                <a href="{{ $pesanan->midtrans_qr_url }}" target="_blank" rel="noopener noreferrer"
+                                    class="rounded-full border border-[#E8DECC] bg-white px-3.5 py-1.5 font-semibold text-[#6F4528] transition hover:border-[#6F4528]">
                                     Buka Gambar QR
-                                </a>
-                                <a href="https://simulator.sandbox.midtrans.com/qris/index" target="_blank" class="rounded-full border border-[#B4C9A8] bg-[#E3EBDA] px-3 py-1 font-semibold text-[#2E4A34] hover:bg-[#B4C9A8]/60">
-                                    Simulator Midtrans
                                 </a>
                             </div>
                         @endif
@@ -148,15 +168,27 @@
                             <p class="mt-1 text-3xl font-bold text-[#3F2616]">Rp {{ number_format($pesanan->total_harga, 0, ',', '.') }}</p>
                             @if ($pesanan->midtrans_status)
                                 <p class="mt-1 text-xs font-medium text-[#2E4A34]">
-                                    Status Midtrans: <strong class="uppercase">{{ $pesanan->midtrans_status }}</strong>
+                                    Status Pembayaran: <strong class="uppercase">{{ $pesanan->midtrans_status }}</strong>
                                 </p>
                             @endif
+                        </div>
+
+                        {{-- Copyable Payment Code Box --}}
+                        <div class="flex items-center justify-between gap-3 rounded-2xl border border-[#E8DECC] bg-[#F8F2E7]/60 px-4 py-3">
+                            <div class="min-w-0">
+                                <span class="block text-[11px] font-semibold uppercase tracking-wider text-[#85766A]">Kode Bayar</span>
+                                <span class="block truncate font-mono text-sm font-bold text-[#3F2616]">{{ $paymentCode }}</span>
+                            </div>
+                            <button type="button" @click="copyText(@js($paymentCode), 'code')"
+                                class="shrink-0 rounded-full border border-[#E8DECC] bg-white px-3.5 py-1.5 text-xs font-semibold text-[#3F2616] transition hover:border-[#6F4528]">
+                                <span x-text="copiedCode ? 'Tersalin!' : 'Salin Kode'"></span>
+                            </button>
                         </div>
 
                         <div class="rounded-2xl border border-[#E8DECC] bg-[#F8F2E7]/60 p-4 text-xs leading-relaxed text-[#85766A]">
                             <p class="font-semibold text-[#3F2616]">Langkah Pembayaran QRIS:</p>
                             <ol class="mt-1.5 list-decimal space-y-1 pl-4">
-                                <li>Pindai kode QRIS di samping menggunakan aplikasi e-wallet atau Simulator Midtrans Sandbox.</li>
+                                <li>Pindai kode QRIS di samping atau salin tautan/kode bayar untuk menyelesaikan pembayaran.</li>
                                 <li>Halaman ini otomatis memeriksa status pembayaran setiap 5 detik.</li>
                                 <li>Atau klik <strong>Cek Status Pembayaran</strong> setelah menyelesaikan transaksi.</li>
                             </ol>
